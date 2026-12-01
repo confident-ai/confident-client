@@ -20,7 +20,7 @@ export class GovernanceProjectsOperations extends GovernancePoliciesSkillOperati
    * ordered by project name, alongside an organization-wide roll-up of how many
    * projects fall into each status. Projects enrolled in no governance policy
    * are included, with a `status` of `not_enrolled` and a `null` `health`,
-   * since the inventory is what tells you which projects are ungoverned.
+   * since the portfolio is what tells you which projects are ungoverned.
    *
    * @param status Only return projects with this status. The
    *   `governanceProjectPortfolio` roll-up always covers the whole organization
@@ -50,7 +50,7 @@ export class GovernanceProjectsOperations extends GovernancePoliciesSkillOperati
    * Retrieves one project's governance view in full: every control its policy
    * applies, inherited ones included, together with its recent verdict history.
    * A project enrolled in no policy is reported as not found, so use the
-   * inventory listing to tell an ungoverned project from one that does not
+   * portfolio listing to tell an ungoverned project from one that does not
    * exist.
    *
    * @param projectId The id of the project.

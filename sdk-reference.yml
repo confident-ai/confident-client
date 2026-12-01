@@ -3445,7 +3445,7 @@ resources:
       summary: List Annotations
       description: Lists the annotations in your Confident AI project one page at
         a time, newest first by default. Filter by the trace, span or thread they
-        were left on, by rating scale, and by time window.
+        were left on, by field type, and by time window.
       operations:
       - id: listAnnotations
         method: GET
@@ -3641,10 +3641,10 @@ resources:
         pythonAsync: a_create
         typescript: create
       summary: Create Annotation
-      description: Records a rating against exactly one trace, span or thread, and
-        returns its id. The target must already exist in your project. A rating on
-        a `THUMBS_RATING` scale is 0 or 1; on a `FIVE_STAR_RATING` scale it is 1
-        to 5.
+      description: Records an annotation against exactly one trace, span or thread,
+        and returns its id. The target must already exist in your project. The annotation
+        is a rating or a text, number, boolean or choice value under a `name` you
+        choose, and no annotation field has to be set up for that `name` first.
       operations:
       - id: createAnnotation
         method: POST
@@ -3726,9 +3726,10 @@ resources:
         pythonAsync: a_update
         typescript: update
       summary: Update Annotation
-      description: 'Updates the rating, scale or text of an annotation and returns
-        its id. The target it was left on cannot be changed: `expectedOutput` is
-        rejected on a thread annotation, and `expectedOutcome` on a trace or span
+      description: 'Updates the value, field type or text of an annotation and returns
+        its id. A `value` sent without `fieldType` must fit the annotation''s stored
+        field type. The target it was left on cannot be changed: `expectedOutput`
+        is rejected on a thread annotation, and `expectedOutcome` on a trace or span
         annotation.'
       operations:
       - id: updateAnnotation
@@ -3767,8 +3768,9 @@ resources:
           python: true
           typescript: true
         default: None
-        description: null
-        example: null
+        description: The kind of value being recorded. Defaults to the stored one,
+          and is only changed when `value` is sent too.
+        example: THUMBS_RATING
         references:
         - AnnotationFieldType
       - python: value
@@ -3783,8 +3785,9 @@ resources:
           python: true
           typescript: true
         default: None
-        description: null
-        example: null
+        description: The value to record, in the shape its `fieldType` expects, or
+          the stored field type's when `fieldType` is omitted.
+        example: false
         references:
         - AnnotationValueInput
       - python: explanation
@@ -10810,14 +10813,10 @@ resources:
         default: None
         description: For `THREAD` rules, the seconds of inactivity to wait before
           evaluating a thread, so an in-progress conversation is not scored halfway.
-          For `TRACE` rules with a multi-turn metric collection, the seconds to wait
-          before scoring the conversation inside a trace, and a voice call still
-          in progress waits until it ends. For other `TRACE` rules, the seconds to
-          wait after the last piece of a trace still arriving in pieces, such as
-          a long agent run; complete traces are scored right away. The minimum is
-          120, which leaves time for the last traces and spans to be stored. Send
-          `null` to use the project's thread idle time for `THREAD` rules or trace
-          idle time for `TRACE` rules, both of which default to 300.
+          For `TRACE` rules, the seconds after the trace's latest span before it
+          is evaluated. The minimum is 120 for `THREAD` rules and 10 for `TRACE`
+          rules. Send `null` to use the project's thread idle time for `THREAD` rules
+          or trace idle time for `TRACE` rules.
         example: 300
         references: []
       - python: overwrite_evals
@@ -11082,14 +11081,10 @@ resources:
         default: None
         description: For `THREAD` rules, the seconds of inactivity to wait before
           evaluating a thread, so an in-progress conversation is not scored halfway.
-          For `TRACE` rules with a multi-turn metric collection, the seconds to wait
-          before scoring the conversation inside a trace, and a voice call still
-          in progress waits until it ends. For other `TRACE` rules, the seconds to
-          wait after the last piece of a trace still arriving in pieces, such as
-          a long agent run; complete traces are scored right away. The minimum is
-          120, which leaves time for the last traces and spans to be stored. Send
-          `null` to use the project's thread idle time for `THREAD` rules or trace
-          idle time for `TRACE` rules, both of which default to 300.
+          For `TRACE` rules, the seconds after the trace's latest span before it
+          is evaluated. The minimum is 120 for `THREAD` rules and 10 for `TRACE`
+          rules. Send `null` to use the project's thread idle time for `THREAD` rules
+          or trace idle time for `TRACE` rules.
         example: 300
         references: []
       - python: overwrite_evals
@@ -16014,8 +16009,8 @@ resources:
       summary: Set Organization Model Credentials
       description: 'Sets, replaces, or clears your organization''s stored credential
         for a single model provider, which every project without credentials of its
-        own then uses. TypeSafe credentials are project scoped and are rejected here.
-        This is a write-only surface: there is no read endpoint, and the response
+        own then uses. TypeSafe and Hume credentials are project scoped and are rejected
+        here. This is a write-only surface: there is no read endpoint, and the response
         returns every credential masked. It writes the provider''s credential named
         "Default", creating it if missing, and leaves any other credentials stored
         for that provider on the Confident AI platform in place. A provider your
@@ -16252,7 +16247,7 @@ resources:
           typescript: false
         default: null
         description: The id of the API key.
-        example: 1420
+        example: <API-KEY-ID>
         references: []
       order:
         python:
@@ -16291,7 +16286,7 @@ resources:
           typescript: false
         default: null
         description: The id of the API key.
-        example: 1420
+        example: <API-KEY-ID>
         references: []
       - python: valid
         typescript: valid
@@ -16348,7 +16343,7 @@ resources:
           typescript: false
         default: null
         description: The id of the API key.
-        example: 1420
+        example: <API-KEY-ID>
         references: []
       order:
         python:
@@ -16388,7 +16383,7 @@ resources:
           typescript: false
         default: null
         description: The id of the API key.
-        example: 1420
+        example: <API-KEY-ID>
         references: []
       - python: grace_period_in_hours
         typescript: gracePeriodInHours
@@ -18160,7 +18155,7 @@ resources:
         ordered by project name, alongside an organization-wide roll-up of how many
         projects fall into each status. Projects enrolled in no governance policy
         are included, with a `status` of `not_enrolled` and a `null` `health`, since
-        the inventory is what tells you which projects are ungoverned.
+        the portfolio is what tells you which projects are ungoverned.
       operations:
       - id: listGovernanceProjects
         method: GET
@@ -18236,7 +18231,7 @@ resources:
       description: 'Retrieves one project''s governance view in full: every control
         its policy applies, inherited ones included, together with its recent verdict
         history. A project enrolled in no policy is reported as not found, so use
-        the inventory listing to tell an ungoverned project from one that does not
+        the portfolio listing to tell an ungoverned project from one that does not
         exist.'
       operations:
       - id: getGovernanceProject
@@ -18399,7 +18394,7 @@ resources:
           typescript: false
         default: null
         description: The id of the organization invitation.
-        example: 42
+        example: <INVITATION-ID>
         references: []
       order:
         python:
@@ -18439,7 +18434,7 @@ resources:
           typescript: false
         default: null
         description: The id of the organization invitation.
-        example: 42
+        example: <INVITATION-ID>
         references: []
       order:
         python:
@@ -20235,7 +20230,7 @@ resources:
           typescript: false
         default: null
         description: The id of the API key.
-        example: 1420
+        example: <API-KEY-ID>
         references: []
       order:
         python:
@@ -20291,7 +20286,7 @@ resources:
           typescript: false
         default: null
         description: The id of the API key.
-        example: 1420
+        example: <API-KEY-ID>
         references: []
       - python: valid
         typescript: valid
@@ -20366,7 +20361,7 @@ resources:
           typescript: false
         default: null
         description: The id of the API key.
-        example: 1420
+        example: <API-KEY-ID>
         references: []
       order:
         python:
@@ -20423,7 +20418,7 @@ resources:
           typescript: false
         default: null
         description: The id of the API key.
-        example: 1420
+        example: <API-KEY-ID>
         references: []
       - python: grace_period_in_hours
         typescript: gracePeriodInHours
@@ -20819,7 +20814,7 @@ resources:
           typescript: false
         default: null
         description: The id of the project invitation.
-        example: 42
+        example: <INVITATION-ID>
         references: []
       order:
         python:
@@ -20877,7 +20872,7 @@ resources:
           typescript: false
         default: null
         description: The id of the project invitation.
-        example: 42
+        example: <INVITATION-ID>
         references: []
       order:
         python:
@@ -21152,9 +21147,9 @@ resources:
         in: query
         type:
           python: Literal['EVALUATION', 'PLATFORM', 'SIMULATION', 'TEXT_TO_SPEECH',
-            'SPEECH_TO_TEXT', 'DECISION', 'SPEECH_TO_SPEECH']
+            'SPEECH_TO_TEXT', 'DECISION', 'SPEECH_TO_SPEECH', 'AUDIO_DECISION']
           typescript: '| "EVALUATION" | "PLATFORM" | "SIMULATION" | "TEXT_TO_SPEECH"
-            | "SPEECH_TO_TEXT" | "DECISION" | "SPEECH_TO_SPEECH"'
+            | "SPEECH_TO_TEXT" | "DECISION" | "SPEECH_TO_SPEECH" | "AUDIO_DECISION"'
         required: true
         keyword:
           python: true
@@ -22208,7 +22203,7 @@ resources:
           typescript: false
         default: null
         description: The id of the API key.
-        example: 1420
+        example: <API-KEY-ID>
         references: []
       order:
         python:
@@ -22247,7 +22242,7 @@ resources:
           typescript: false
         default: null
         description: The id of the API key.
-        example: 1420
+        example: <API-KEY-ID>
         references: []
       - python: valid
         typescript: valid
@@ -22305,7 +22300,7 @@ resources:
           typescript: false
         default: null
         description: The id of the API key.
-        example: 1420
+        example: <API-KEY-ID>
         references: []
       order:
         python:
@@ -22345,7 +22340,7 @@ resources:
           typescript: false
         default: null
         description: The id of the API key.
-        example: 1420
+        example: <API-KEY-ID>
         references: []
       - python: grace_period_in_hours
         typescript: gracePeriodInHours
@@ -22670,7 +22665,7 @@ resources:
           typescript: false
         default: null
         description: The id of the project invitation.
-        example: 42
+        example: <INVITATION-ID>
         references: []
       order:
         python:
@@ -22711,7 +22706,7 @@ resources:
           typescript: false
         default: null
         description: The id of the project invitation.
-        example: 42
+        example: <INVITATION-ID>
         references: []
       order:
         python:
@@ -23255,9 +23250,9 @@ resources:
         in: query
         type:
           python: Literal['EVALUATION', 'PLATFORM', 'SIMULATION', 'TEXT_TO_SPEECH',
-            'SPEECH_TO_TEXT', 'DECISION', 'SPEECH_TO_SPEECH']
+            'SPEECH_TO_TEXT', 'DECISION', 'SPEECH_TO_SPEECH', 'AUDIO_DECISION']
           typescript: '| "EVALUATION" | "PLATFORM" | "SIMULATION" | "TEXT_TO_SPEECH"
-            | "SPEECH_TO_TEXT" | "DECISION" | "SPEECH_TO_SPEECH"'
+            | "SPEECH_TO_TEXT" | "DECISION" | "SPEECH_TO_SPEECH" | "AUDIO_DECISION"'
         required: true
         keyword:
           python: true
@@ -33895,9 +33890,8 @@ types:
 - name: AnnotationFieldType
   kind: enum
   description: 'The kind of value an annotation holds: `TEXT`, `NUMBER`, `FLOAT`
-    or `BOOLEAN` for a free value, `CHOICE` or `MULTIPLE_CHOICE` for a choice from
-    the options in the field''s `config`, and `THUMBS_RATING` or `FIVE_STAR_RATING`
-    for a rating.'
+    or `BOOLEAN` for a free value, `CHOICE` or `MULTIPLE_CHOICE` for one or several
+    labels, and `THUMBS_RATING` or `FIVE_STAR_RATING` for a rating.'
   python:
     module: confident_ai.common
     name: AnnotationFieldType
@@ -34816,11 +34810,11 @@ types:
     python: id
     typescript: id
     type:
-      python: int
-      typescript: number
+      python: str
+      typescript: string
     required: true
     description: The id of the API key, generated by Confident AI.
-    example: 1420
+    example: <API-KEY-ID>
     references: []
   - wire: name
     python: name
@@ -34953,11 +34947,11 @@ types:
     python: id
     typescript: id
     type:
-      python: int
-      typescript: number
+      python: str
+      typescript: string
     required: true
     description: The id of the API key that was revoked.
-    example: 1420
+    example: <API-KEY-ID>
     references: []
 - name: AssessGovernanceControlResult
   description: What one on-demand run of a control produced across the projects it
@@ -38903,14 +38897,10 @@ types:
     required: false
     description: For `THREAD` rules, the seconds of inactivity to wait before evaluating
       a thread, so an in-progress conversation is not scored halfway. For `TRACE`
-      rules with a multi-turn metric collection, the seconds to wait before scoring
-      the conversation inside a trace, and a voice call still in progress waits until
-      it ends. For other `TRACE` rules, the seconds to wait after the last piece
-      of a trace still arriving in pieces, such as a long agent run; complete traces
-      are scored right away. The minimum is 120, which leaves time for the last traces
-      and spans to be stored. Send `null` to use the project's thread idle time for
-      `THREAD` rules or trace idle time for `TRACE` rules, both of which default
-      to 300.
+      rules, the seconds after the trace's latest span before it is evaluated. The
+      minimum is 120 for `THREAD` rules and 10 for `TRACE` rules. Send `null` to
+      use the project's thread idle time for `THREAD` rules or trace idle time for
+      `TRACE` rules.
     example: 300
     references: []
   - wire: overwriteEvals
@@ -41676,11 +41666,11 @@ types:
     python: id
     typescript: id
     type:
-      python: int
-      typescript: number
+      python: str
+      typescript: string
     required: true
     description: The id of the API key, generated by Confident AI.
-    example: 1420
+    example: <API-KEY-ID>
     references: []
   - wire: name
     python: name
@@ -43719,11 +43709,9 @@ types:
       typescript: number | null
     required: true
     description: For `THREAD` rules, the seconds of inactivity waited before a thread
-      is evaluated, for `TRACE` rules with a multi-turn metric collection, the seconds
-      waited before the conversation inside a trace is evaluated, and for other `TRACE`
-      rules, the seconds waited after the last piece of a trace still arriving in
-      pieces. `null` when the rule uses the project's thread idle time (`THREAD`
-      rules) or trace idle time (`TRACE` rules).
+      is evaluated, and for `TRACE` rules, the seconds waited after the trace's latest
+      span. `null` when the rule uses the project's thread idle time (`THREAD` rules)
+      or trace idle time (`TRACE` rules).
     example: 300
     references: []
   - wire: overwriteEvals
@@ -44989,7 +44977,8 @@ types:
         "Framework", "Assessment ID", "Prompt Alias", "Prompt Version", "Prompt Label",
         "Prompt Commit Hash", "Prompt", "Annotations", "Failure Mode", "Recommended",
         "Source Queue", "Sub-mode Name", "Sub-mode Recommended", "Sub-mode Certainty",
-        "Status Code", "Actor Type"]
+        "Eval", "Eval Type", "Expected Label", "Actual Label", "Eval Score", "Note",
+        "User", "Status Code", "Actor Type"]
       typescript: '"User Id" | "Customer Id" | "Customer Name" | "Thread Id" | "Trace
         UUID" | "Trace Name" | "Trace Version" | "Trace Status" | "Trace Tags" |
         "Trace" | "Span UUID" | "Name" | "Span Name" | "Span Type" | "Span Status"
@@ -45015,7 +45004,9 @@ types:
         | "Risk Category" | "Framework" | "Assessment ID" | "Prompt Alias" | "Prompt
         Version" | "Prompt Label" | "Prompt Commit Hash" | "Prompt" | "Annotations"
         | "Failure Mode" | "Recommended" | "Source Queue" | "Sub-mode Name" | "Sub-mode
-        Recommended" | "Sub-mode Certainty" | "Status Code" | "Actor Type"'
+        Recommended" | "Sub-mode Certainty" | "Eval" | "Eval Type" | "Expected Label"
+        | "Actual Label" | "Eval Score" | "Note" | "User" | "Status Code" | "Actor
+        Type"'
     required: true
     description: null
     example: null
@@ -48687,7 +48678,7 @@ types:
     example: '2025-01-15T02:00:00+00:00'
     references: []
 - name: GovernanceProjectList
-  description: One page of the governance inventory, with the organization-wide roll-up
+  description: One page of the governance portfolio, with the organization-wide roll-up
     alongside it.
   example: null
   python:
@@ -48901,7 +48892,7 @@ types:
     value: not_enrolled
   references: []
 - name: GovernanceProjectSummary
-  description: 'A project as it appears in the governance inventory: which policy
+  description: 'A project as it appears in the governance portfolio: which policy
     governs it, how many controls that brings, and where it currently stands. Every
     project in the organization appears here, enrolled or not.'
   example: null
@@ -49043,11 +49034,11 @@ types:
     python: id
     typescript: id
     type:
-      python: int
-      typescript: number
+      python: str
+      typescript: string
     required: true
     description: The id of the API key, generated by Confident AI.
-    example: 1420
+    example: <API-KEY-ID>
     references: []
   - wire: name
     python: name
@@ -49188,11 +49179,11 @@ types:
     python: id
     typescript: id
     type:
-      python: int
-      typescript: number
+      python: str
+      typescript: string
     required: true
     description: The id of the invitation, generated by Confident AI.
-    example: 42
+    example: <INVITATION-ID>
     references: []
 - name: InvitationStatus
   kind: enum
@@ -53142,9 +53133,16 @@ types:
       python: Optional[str]
       typescript: string | null
     required: false
-    description: The name of the decision model this metric decides with, used in
+    description: 'The name of the decision model this metric decides with, used in
       the `HYBRID` and `DECISION` eval modes. Required whenever `decisionModelProvider`
-      is set, and has no effect without a provider.
+      is set, and has no effect without a provider. Agent Interruption, User Interruption,
+      Turn-Taking Naturalness, Echo, Abrupt Cut-off and Background Noise take an
+      audio model instead, in the `HYBRID` eval mode only: `audio-decisions` (`HUME`),
+      or `gpt-audio` or `gpt-audio-mini` (`OPEN_AI`). It listens to each flagged
+      event and drops the ones it judges not real. Reprompt, Agent Responsiveness
+      and Voice Reliability always judge whether a caller who spoke again was repeating
+      themselves with a decision model: this one in the `DECISION` eval mode, or
+      the project''s decision model when none is set.'
     example: jev-latest
     references: []
   - wire: evalMode
@@ -53174,11 +53172,11 @@ types:
     python: id
     typescript: id
     type:
-      python: int
-      typescript: number
+      python: str
+      typescript: string
     required: true
     description: This is the id of the metric.
-    example: 1
+    example: <METRIC-ID>
     references: []
   - wire: name
     python: name
@@ -54126,6 +54124,8 @@ types:
     value: ELEVEN_LABS
   - name: CARTESIA
     value: CARTESIA
+  - name: HUME
+    value: HUME
   references: []
 - name: ModelSettings
   description: This is the model settings the prompt was authored for.
@@ -54312,6 +54312,8 @@ types:
     value: DECISION
   - name: SPEECH_TO_SPEECH
     value: SPEECH_TO_SPEECH
+  - name: AUDIO_DECISION
+    value: AUDIO_DECISION
   references: []
 - name: MultiTurnGolden
   description: A multi-turn golden as stored in the dataset.
@@ -54773,11 +54775,11 @@ types:
     python: id
     typescript: id
     type:
-      python: int
-      typescript: number
+      python: str
+      typescript: string
     required: true
     description: The id of the invitation, generated by Confident AI.
-    example: 42
+    example: <INVITATION-ID>
     references: []
   - wire: email
     python: email
@@ -55127,11 +55129,11 @@ types:
     python: id
     typescript: id
     type:
-      python: int
-      typescript: number
+      python: str
+      typescript: string
     required: true
     description: The id of the API key, generated by Confident AI.
-    example: 1420
+    example: <API-KEY-ID>
     references: []
   - wire: name
     python: name
@@ -55912,12 +55914,12 @@ types:
     python: id
     typescript: id
     type:
-      python: int
-      typescript: number
+      python: str
+      typescript: string
     required: true
     description: The id of the API key, generated by Confident AI. Pass it as `apiKeyId`
       when deactivating or rotating the key.
-    example: 1041
+    example: <API-KEY-ID>
     references: []
   - wire: name
     python: name
@@ -56059,11 +56061,11 @@ types:
     python: id
     typescript: id
     type:
-      python: int
-      typescript: number
+      python: str
+      typescript: string
     required: true
     description: The id of the invitation, generated by Confident AI.
-    example: 42
+    example: <INVITATION-ID>
     references: []
   - wire: email
     python: email
@@ -57038,8 +57040,8 @@ types:
     python: field
     typescript: field
     type:
-      python: Literal["input", "output", "metadata", "tools_called"]
-      typescript: '"input" | "output" | "metadata" | "tools_called"'
+      python: Literal["input", "output", "metadata", "tools_called", "trace"]
+      typescript: '"input" | "output" | "metadata" | "tools_called" | "trace"'
     required: true
     description: null
     example: null
@@ -63340,8 +63342,9 @@ types:
       python: Optional[AnnotationFieldType]
       typescript: AnnotationFieldType
     required: false
-    description: null
-    example: null
+    description: 'The kind of value being recorded: a rating, or a text, number,
+      boolean or choice value. Defaults to `THUMBS_RATING`.'
+    example: THUMBS_RATING
     references:
     - AnnotationFieldType
   - wire: value
@@ -63351,7 +63354,7 @@ types:
       python: AnnotationValueInput
       typescript: AnnotationValueInput
     required: true
-    description: null
+    description: The value to record, in the shape its `fieldType` expects.
     example: null
     references:
     - AnnotationValueInput
@@ -63362,8 +63365,9 @@ types:
       python: Optional[str]
       typescript: string
     required: false
-    description: A name for what this annotation is for. Omit it for the default
-      annotation.
+    description: What the annotation records, shown as its label on the platform,
+      where annotations sharing a `name` and `fieldType` are grouped together. It
+      needs no matching annotation field; omit it for the default annotation.
     example: Helpfulness
     references: []
   - wire: explanation
@@ -66217,8 +66221,9 @@ types:
       python: Optional[AnnotationFieldType]
       typescript: AnnotationFieldType
     required: false
-    description: null
-    example: null
+    description: 'The kind of value being recorded: a rating, or a text, number,
+      boolean or choice value. Defaults to `THUMBS_RATING`.'
+    example: THUMBS_RATING
     references:
     - AnnotationFieldType
   - wire: value
@@ -66228,7 +66233,7 @@ types:
       python: AnnotationValueInput
       typescript: AnnotationValueInput
     required: true
-    description: null
+    description: The value to record, in the shape its `fieldType` expects.
     example: null
     references:
     - AnnotationValueInput
@@ -66239,8 +66244,9 @@ types:
       python: Optional[str]
       typescript: string
     required: false
-    description: A name for what this annotation is for. Omit it for the default
-      annotation.
+    description: What the annotation records, shown as its label on the platform,
+      where annotations sharing a `name` and `fieldType` are grouped together. It
+      needs no matching annotation field; omit it for the default annotation.
     example: Helpfulness
     references: []
   - wire: explanation
@@ -67702,8 +67708,9 @@ types:
       python: Optional[AnnotationFieldType]
       typescript: AnnotationFieldType
     required: false
-    description: null
-    example: null
+    description: 'The kind of value being recorded: a rating, or a text, number,
+      boolean or choice value. Defaults to `THUMBS_RATING`.'
+    example: THUMBS_RATING
     references:
     - AnnotationFieldType
   - wire: value
@@ -67713,7 +67720,7 @@ types:
       python: AnnotationValueInput
       typescript: AnnotationValueInput
     required: true
-    description: null
+    description: The value to record, in the shape its `fieldType` expects.
     example: null
     references:
     - AnnotationValueInput
@@ -67724,8 +67731,9 @@ types:
       python: Optional[str]
       typescript: string
     required: false
-    description: A name for what this annotation is for. Omit it for the default
-      annotation.
+    description: What the annotation records, shown as its label on the platform,
+      where annotations sharing a `name` and `fieldType` are grouped together. It
+      needs no matching annotation field; omit it for the default annotation.
     example: Helpfulness
     references: []
   - wire: explanation
@@ -69227,8 +69235,9 @@ types:
       python: Optional[AnnotationFieldType]
       typescript: AnnotationFieldType
     required: false
-    description: null
-    example: null
+    description: The kind of value being recorded. Defaults to the stored one, and
+      is only changed when `value` is sent too.
+    example: THUMBS_RATING
     references:
     - AnnotationFieldType
   - wire: value
@@ -69238,8 +69247,9 @@ types:
       python: Optional[AnnotationValueInput]
       typescript: AnnotationValueInput
     required: false
-    description: null
-    example: null
+    description: The value to record, in the shape its `fieldType` expects, or the
+      stored field type's when `fieldType` is omitted.
+    example: false
     references:
     - AnnotationValueInput
   - wire: explanation
@@ -70288,14 +70298,10 @@ types:
     required: false
     description: For `THREAD` rules, the seconds of inactivity to wait before evaluating
       a thread, so an in-progress conversation is not scored halfway. For `TRACE`
-      rules with a multi-turn metric collection, the seconds to wait before scoring
-      the conversation inside a trace, and a voice call still in progress waits until
-      it ends. For other `TRACE` rules, the seconds to wait after the last piece
-      of a trace still arriving in pieces, such as a long agent run; complete traces
-      are scored right away. The minimum is 120, which leaves time for the last traces
-      and spans to be stored. Send `null` to use the project's thread idle time for
-      `THREAD` rules or trace idle time for `TRACE` rules, both of which default
-      to 300.
+      rules, the seconds after the trace's latest span before it is evaluated. The
+      minimum is 120 for `THREAD` rules and 10 for `TRACE` rules. Send `null` to
+      use the project's thread idle time for `THREAD` rules or trace idle time for
+      `TRACE` rules.
     example: 300
     references: []
   - wire: overwriteEvals

@@ -47,7 +47,7 @@ class ProjectSummary(ConfidentBaseModel):
 
 
 class ProjectDefaultApiKey(ConfidentBaseModel):
-    id: int
+    id: str
     name: Optional[str]
     valid: bool
     value: str
@@ -113,7 +113,7 @@ class Project(ConfidentBaseModel):
 
 
 class ProjectInvitation(ConfidentBaseModel):
-    id: int
+    id: str
     email: str
     status: InvitationStatus
     created_at: str

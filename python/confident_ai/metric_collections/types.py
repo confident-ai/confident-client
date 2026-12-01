@@ -71,7 +71,7 @@ class CreateMetricCollectionInput(ConfidentBaseModel):
 
 
 class MetricSummary(ConfidentBaseModel):
-    id: int
+    id: str
     name: str
 
 

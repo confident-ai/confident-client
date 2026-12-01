@@ -119,6 +119,7 @@ class ModelProvider(Enum):
     ASSEMBLY_AI = "ASSEMBLY_AI"
     ELEVEN_LABS = "ELEVEN_LABS"
     CARTESIA = "CARTESIA"
+    HUME = "HUME"
 
 
 class ModelType(Enum):
@@ -130,6 +131,7 @@ class ModelType(Enum):
     SPEECH_TO_TEXT = "SPEECH_TO_TEXT"
     DECISION = "DECISION"
     SPEECH_TO_SPEECH = "SPEECH_TO_SPEECH"
+    AUDIO_DECISION = "AUDIO_DECISION"
 
 
 class PromptType(Enum):
@@ -329,7 +331,7 @@ class AnnotationSummary(ConfidentBaseModel):
 
 
 class ApiKey(ConfidentBaseModel):
-    id: int
+    id: str
     name: Optional[str]
     valid: bool
     created_at: str
@@ -345,7 +347,7 @@ class ApiKeyList(ConfidentBaseModel):
 
 
 class ApiKeyRef(ConfidentBaseModel):
-    id: int
+    id: str
 
 
 class AuditLogExport(ConfidentBaseModel):
@@ -402,7 +404,7 @@ class CreateOrUpdateRoleInput(ConfidentBaseModel):
 
 
 class CreatedApiKey(ConfidentBaseModel):
-    id: int
+    id: str
     name: Optional[str]
     valid: bool
     created_at: str
@@ -544,6 +546,13 @@ class FilterSetGroupFilter(ConfidentBaseModel):
         "Sub-mode Name",
         "Sub-mode Recommended",
         "Sub-mode Certainty",
+        "Eval",
+        "Eval Type",
+        "Expected Label",
+        "Actual Label",
+        "Eval Score",
+        "Note",
+        "User",
         "Status Code",
         "Actor Type",
     ]
@@ -592,7 +601,7 @@ class GovernancePolicyReference(ConfidentBaseModel):
 
 
 class ImmediatelyRotatedApiKey(ConfidentBaseModel):
-    id: int
+    id: str
     name: Optional[str]
     valid: bool
     created_at: str
@@ -604,7 +613,7 @@ class ImmediatelyRotatedApiKey(ConfidentBaseModel):
 
 
 class InvitationRef(ConfidentBaseModel):
-    id: int
+    id: str
 
 
 class JevChoiceQuestion(ConfidentBaseModel):
@@ -671,7 +680,7 @@ class PromptMetricConfigMessage(ConfidentBaseModel):
 
 
 class PromptMetricConfigVariables(ConfidentBaseModel):
-    field: Literal["input", "output", "metadata", "tools_called"]
+    field: Literal["input", "output", "metadata", "tools_called", "trace"]
     path: List[Union[str, int]]
 
 
@@ -807,7 +816,7 @@ class ModelCredentials(ConfidentBaseModel):
 
 
 class PendingRotationApiKey(ConfidentBaseModel):
-    id: int
+    id: str
     name: Optional[str]
     valid: bool
     created_at: str

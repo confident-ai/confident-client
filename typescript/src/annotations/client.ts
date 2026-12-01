@@ -23,7 +23,7 @@ export class AnnotationsClient {
    *
    * Lists the annotations in your Confident AI project one page at a time,
    * newest first by default. Filter by the trace, span or thread they were left
-   * on, by rating scale, and by time window.
+   * on, by field type, and by time window.
    *
    * @param page The page of annotations to return. Defaults to 1.
    * @param pageSize The number of annotations per page, at most 100. Defaults
@@ -91,10 +91,11 @@ export class AnnotationsClient {
   /**
    * Create Annotation
    *
-   * Records a rating against exactly one trace, span or thread, and returns its
-   * id. The target must already exist in your project. A rating on a
-   * `THUMBS_RATING` scale is 0 or 1; on a `FIVE_STAR_RATING` scale it is 1 to
-   * 5.
+   * Records an annotation against exactly one trace, span or thread, and
+   * returns its id. The target must already exist in your project. The
+   * annotation is a rating or a text, number, boolean or choice value under a
+   * `name` you choose, and no annotation field has to be set up for that `name`
+   * first.
    *
    * @param annotation An annotation to record against exactly one target. Send
    *   `traceUuid`, `spanUuid` or `threadId` — never more than one — and the
@@ -131,11 +132,17 @@ export class AnnotationsClient {
   /**
    * Update Annotation
    *
-   * Updates the rating, scale or text of an annotation and returns its id. The
-   * target it was left on cannot be changed: `expectedOutput` is rejected on a
-   * thread annotation, and `expectedOutcome` on a trace or span annotation.
+   * Updates the value, field type or text of an annotation and returns its id.
+   * A `value` sent without `fieldType` must fit the annotation's stored field
+   * type. The target it was left on cannot be changed: `expectedOutput` is
+   * rejected on a thread annotation, and `expectedOutcome` on a trace or span
+   * annotation.
    *
    * @param annotationId The id of the annotation.
+   * @param fieldType The kind of value being recorded. Defaults to the stored
+   *   one, and is only changed when `value` is sent too.
+   * @param value The value to record, in the shape its `fieldType` expects, or
+   *   the stored field type's when `fieldType` is omitted.
    * @param explanation Why the annotation was given.
    * @param expectedOutput The output the target should have produced. Only for
    *   an annotation left on a trace or span.

@@ -30,6 +30,7 @@ class ModelsOperations:
             "SPEECH_TO_TEXT",
             "DECISION",
             "SPEECH_TO_SPEECH",
+            "AUDIO_DECISION",
         ]
     ) -> ProjectModel:
         """Get Project Model
@@ -64,6 +65,7 @@ class ModelsOperations:
             "SPEECH_TO_TEXT",
             "DECISION",
             "SPEECH_TO_SPEECH",
+            "AUDIO_DECISION",
         ]
     ) -> ProjectModel:
         """Get Project Model

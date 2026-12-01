@@ -559,7 +559,7 @@ class Organization(ConfidentBaseModel):
 
 
 class OrganizationInvitation(ConfidentBaseModel):
-    id: int
+    id: str
     email: str
     status: InvitationStatus
     created_at: str

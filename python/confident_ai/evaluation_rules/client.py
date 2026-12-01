@@ -122,16 +122,11 @@ class EvaluationRulesClient:
                 evaluate every item the rule's `dataModel` covers.
             thread_timelimit: For `THREAD` rules, the seconds of inactivity to
                 wait before evaluating a thread, so an in-progress conversation
-                is not scored halfway. For `TRACE` rules with a multi-turn
-                metric collection, the seconds to wait before scoring the
-                conversation inside a trace, and a voice call still in progress
-                waits until it ends. For other `TRACE` rules, the seconds to
-                wait after the last piece of a trace still arriving in pieces,
-                such as a long agent run; complete traces are scored right away.
-                The minimum is 120, which leaves time for the last traces and
-                spans to be stored. Send `null` to use the project's thread idle
-                time for `THREAD` rules or trace idle time for `TRACE` rules,
-                both of which default to 300.
+                is not scored halfway. For `TRACE` rules, the seconds after the
+                trace's latest span before it is evaluated. The minimum is 120
+                for `THREAD` rules and 10 for `TRACE` rules. Send `null` to use
+                the project's thread idle time for `THREAD` rules or trace idle
+                time for `TRACE` rules.
             overwrite_evals: Re-evaluate items that already have results for
                 this metric collection instead of skipping them. Defaults to
                 `false` on create; omit it on an update to leave it unchanged.
@@ -199,16 +194,11 @@ class EvaluationRulesClient:
                 evaluate every item the rule's `dataModel` covers.
             thread_timelimit: For `THREAD` rules, the seconds of inactivity to
                 wait before evaluating a thread, so an in-progress conversation
-                is not scored halfway. For `TRACE` rules with a multi-turn
-                metric collection, the seconds to wait before scoring the
-                conversation inside a trace, and a voice call still in progress
-                waits until it ends. For other `TRACE` rules, the seconds to
-                wait after the last piece of a trace still arriving in pieces,
-                such as a long agent run; complete traces are scored right away.
-                The minimum is 120, which leaves time for the last traces and
-                spans to be stored. Send `null` to use the project's thread idle
-                time for `THREAD` rules or trace idle time for `TRACE` rules,
-                both of which default to 300.
+                is not scored halfway. For `TRACE` rules, the seconds after the
+                trace's latest span before it is evaluated. The minimum is 120
+                for `THREAD` rules and 10 for `TRACE` rules. Send `null` to use
+                the project's thread idle time for `THREAD` rules or trace idle
+                time for `TRACE` rules.
             overwrite_evals: Re-evaluate items that already have results for
                 this metric collection instead of skipping them. Defaults to
                 `false` on create; omit it on an update to leave it unchanged.
@@ -307,16 +297,11 @@ class EvaluationRulesClient:
                 evaluate every item the rule's `dataModel` covers.
             thread_timelimit: For `THREAD` rules, the seconds of inactivity to
                 wait before evaluating a thread, so an in-progress conversation
-                is not scored halfway. For `TRACE` rules with a multi-turn
-                metric collection, the seconds to wait before scoring the
-                conversation inside a trace, and a voice call still in progress
-                waits until it ends. For other `TRACE` rules, the seconds to
-                wait after the last piece of a trace still arriving in pieces,
-                such as a long agent run; complete traces are scored right away.
-                The minimum is 120, which leaves time for the last traces and
-                spans to be stored. Send `null` to use the project's thread idle
-                time for `THREAD` rules or trace idle time for `TRACE` rules,
-                both of which default to 300.
+                is not scored halfway. For `TRACE` rules, the seconds after the
+                trace's latest span before it is evaluated. The minimum is 120
+                for `THREAD` rules and 10 for `TRACE` rules. Send `null` to use
+                the project's thread idle time for `THREAD` rules or trace idle
+                time for `TRACE` rules.
             overwrite_evals: Re-evaluate items that already have results for
                 this metric collection instead of skipping them. Defaults to
                 `false` on create; omit it on an update to leave it unchanged.
@@ -382,16 +367,11 @@ class EvaluationRulesClient:
                 evaluate every item the rule's `dataModel` covers.
             thread_timelimit: For `THREAD` rules, the seconds of inactivity to
                 wait before evaluating a thread, so an in-progress conversation
-                is not scored halfway. For `TRACE` rules with a multi-turn
-                metric collection, the seconds to wait before scoring the
-                conversation inside a trace, and a voice call still in progress
-                waits until it ends. For other `TRACE` rules, the seconds to
-                wait after the last piece of a trace still arriving in pieces,
-                such as a long agent run; complete traces are scored right away.
-                The minimum is 120, which leaves time for the last traces and
-                spans to be stored. Send `null` to use the project's thread idle
-                time for `THREAD` rules or trace idle time for `TRACE` rules,
-                both of which default to 300.
+                is not scored halfway. For `TRACE` rules, the seconds after the
+                trace's latest span before it is evaluated. The minimum is 120
+                for `THREAD` rules and 10 for `TRACE` rules. Send `null` to use
+                the project's thread idle time for `THREAD` rules or trace idle
+                time for `TRACE` rules.
             overwrite_evals: Re-evaluate items that already have results for
                 this metric collection instead of skipping them. Defaults to
                 `false` on create; omit it on an update to leave it unchanged.

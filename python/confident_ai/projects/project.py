@@ -998,6 +998,7 @@ class Project:
             "SPEECH_TO_TEXT",
             "DECISION",
             "SPEECH_TO_SPEECH",
+            "AUDIO_DECISION",
         ],
     ) -> ProjectModel:
         """Get Project Model
@@ -1023,6 +1024,7 @@ class Project:
             "SPEECH_TO_TEXT",
             "DECISION",
             "SPEECH_TO_SPEECH",
+            "AUDIO_DECISION",
         ],
     ) -> ProjectModel:
         """Get Project Model

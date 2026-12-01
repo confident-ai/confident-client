@@ -35,7 +35,8 @@ export class ModelsOperations extends MembersOperations {
       | "TEXT_TO_SPEECH"
       | "SPEECH_TO_TEXT"
       | "DECISION"
-      | "SPEECH_TO_SPEECH",
+      | "SPEECH_TO_SPEECH"
+      | "AUDIO_DECISION",
   ): Promise<ProjectModel> {
     return this.api.sendRequest<ProjectModel>(
       HttpMethods.GET,

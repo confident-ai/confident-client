@@ -111,6 +111,7 @@ export enum ModelProvider {
   ASSEMBLY_AI = "ASSEMBLY_AI",
   ELEVEN_LABS = "ELEVEN_LABS",
   CARTESIA = "CARTESIA",
+  HUME = "HUME",
 }
 
 export enum ModelType {
@@ -122,6 +123,7 @@ export enum ModelType {
   SPEECH_TO_TEXT = "SPEECH_TO_TEXT",
   DECISION = "DECISION",
   SPEECH_TO_SPEECH = "SPEECH_TO_SPEECH",
+  AUDIO_DECISION = "AUDIO_DECISION",
 }
 
 export enum PromptType {
@@ -321,7 +323,7 @@ export interface AnnotationSummary {
 }
 
 export interface ApiKey {
-  id: number;
+  id: string;
   name: string | null;
   valid: boolean;
   created_at: string;
@@ -337,7 +339,7 @@ export interface ApiKeyList {
 }
 
 export interface ApiKeyRef {
-  id: number;
+  id: string;
 }
 
 export interface AuditLogExport {
@@ -391,7 +393,7 @@ export interface CreateOrUpdateRoleInput {
 }
 
 export interface CreatedApiKey {
-  id: number;
+  id: string;
   name: string | null;
   valid: boolean;
   created_at: string;
@@ -533,6 +535,13 @@ export interface FilterSetGroupFilter {
     | "Sub-mode Name"
     | "Sub-mode Recommended"
     | "Sub-mode Certainty"
+    | "Eval"
+    | "Eval Type"
+    | "Expected Label"
+    | "Actual Label"
+    | "Eval Score"
+    | "Note"
+    | "User"
     | "Status Code"
     | "Actor Type";
   condition:
@@ -579,7 +588,7 @@ export interface GovernancePolicyReference {
 }
 
 export interface ImmediatelyRotatedApiKey {
-  id: number;
+  id: string;
   name: string | null;
   valid: boolean;
   created_at: string;
@@ -591,7 +600,7 @@ export interface ImmediatelyRotatedApiKey {
 }
 
 export interface InvitationRef {
-  id: number;
+  id: string;
 }
 
 export interface JevChoiceQuestion {
@@ -652,7 +661,7 @@ export interface PromptMetricConfigMessage {
 }
 
 export interface PromptMetricConfigVariables {
-  field: "input" | "output" | "metadata" | "tools_called";
+  field: "input" | "output" | "metadata" | "tools_called" | "trace";
   path: (string | number)[];
 }
 
@@ -761,7 +770,7 @@ export interface ModelCredentials {
 }
 
 export interface PendingRotationApiKey {
-  id: number;
+  id: string;
   name: string | null;
   valid: boolean;
   created_at: string;
