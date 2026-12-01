@@ -38,7 +38,7 @@ def test_create_returns_the_project_and_its_first_api_key(client, http):
                 "created_at": "2026-01-01T00:00:00.000Z",
             },
             "apiKey": {
-                "id": 7,
+                "id": "<API-KEY-ID>",
                 "name": "Default Key",
                 "valid": True,
                 "value": "confident_us_proj_secret",
@@ -148,7 +148,7 @@ def test_create_invitations_sends_the_project_role_id(client, http):
         {
             "invitations": [
                 {
-                    "id": 1,
+                    "id": "<INVITATION-ID>",
                     "email": "new@acme.com",
                     "status": "PENDING",
                     "created_at": "2026-01-01T00:00:00.000Z",

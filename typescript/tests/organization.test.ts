@@ -16,7 +16,7 @@ const anOrganization = (overrides: Record<string, unknown> = {}) => ({
 });
 
 const anApiKey = (overrides: Record<string, unknown> = {}) => ({
-  id: 1,
+  id: "<API-KEY-ID>",
   name: "CI",
   valid: true,
   created_at: "2026-01-01T00:00:00.000Z",
@@ -64,26 +64,33 @@ describe("the organization", () => {
 
     mockData({ apiKeys: [anApiKey()] });
     const listed = await organization.listApiKeys();
-    expect(listed.apiKeys[0].id).toBe(1);
+    expect(listed.apiKeys[0].id).toBe("<API-KEY-ID>");
     expect(lastCall().url).toContain("/v2/organization/api-keys");
 
-    mockData(anApiKey({ id: 2, value: "confident_us_org_secret" }));
+    mockData(
+      anApiKey({ id: "<OTHER-API-KEY-ID>", value: "confident_us_org_secret" }),
+    );
     const created = await organization.createApiKey("CI");
     expect(created.value).toBe("confident_us_org_secret");
     expect(lastCall().method).toBe("POST");
     // An optional nobody set is left out of the body, not sent as null.
     expect(lastCall().data).toEqual({ name: "CI" });
 
-    mockData(anApiKey({ id: 2, valid: false }));
-    const updated = await organization.updateApiKey("2", false);
+    mockData(anApiKey({ id: "<OTHER-API-KEY-ID>", valid: false }));
+    const updated = await organization.updateApiKey(
+      "<OTHER-API-KEY-ID>",
+      false,
+    );
     expect(updated.valid).toBe(false);
     expect(lastCall().method).toBe("PUT");
     expect(lastCall().data).toEqual({ valid: false });
-    expect(lastCall().url).toContain("/v2/organization/api-keys/2");
+    expect(lastCall().url).toContain(
+      "/v2/organization/api-keys/<OTHER-API-KEY-ID>",
+    );
 
-    mockData({ id: 2 });
-    const deleted = await organization.deleteApiKey("2");
-    expect(deleted.id).toBe(2);
+    mockData({ id: "<OTHER-API-KEY-ID>" });
+    const deleted = await organization.deleteApiKey("<OTHER-API-KEY-ID>");
+    expect(deleted.id).toBe("<OTHER-API-KEY-ID>");
     expect(lastCall().method).toBe("DELETE");
   });
 
@@ -143,7 +150,7 @@ describe("the organization", () => {
     mockData({
       invitations: [
         {
-          id: 1,
+          id: "<INVITATION-ID>",
           email: "new@acme.com",
           status: "PENDING",
           created_at: "2026-01-01T00:00:00.000Z",
