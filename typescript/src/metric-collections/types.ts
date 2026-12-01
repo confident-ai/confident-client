@@ -40,7 +40,7 @@ export interface CreateMetricCollectionInput {
 }
 
 export interface MetricSummary {
-  id: number;
+  id: string;
   name: string;
 }
 

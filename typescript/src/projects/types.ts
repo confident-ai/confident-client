@@ -40,7 +40,7 @@ export interface ProjectSummary {
 }
 
 export interface ProjectDefaultApiKey {
-  id: number;
+  id: string;
   name: string | null;
   valid: boolean;
   value: string;
@@ -92,7 +92,7 @@ export interface Project {
 }
 
 export interface ProjectInvitation {
-  id: number;
+  id: string;
   email: string;
   status: InvitationStatus;
   created_at: string;

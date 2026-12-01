@@ -464,7 +464,7 @@ export interface Organization {
 }
 
 export interface OrganizationInvitation {
-  id: number;
+  id: string;
   email: string;
   status: InvitationStatus;
   created_at: string;

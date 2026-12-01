@@ -53,8 +53,10 @@ export class EvaluationRulesClient {
    *
    * @param name A name for the rule, unique within the project.
    * @param metricCollectionId The id of the metric collection to run. It must
-   *   be multi-turn for `THREAD` rules and single-turn for `TRACE` and `SPAN`
-   *   rules.
+   *   be multi-turn for `THREAD` rules and single-turn for `SPAN` rules. A
+   *   `TRACE` rule takes either: a single-turn collection scores the trace's
+   *   input and output, and a multi-turn one scores the conversation inside the
+   *   trace.
    * @param enabled Whether the rule evaluates matching items as they arrive.
    *   Defaults to `true`.
    * @param description A note about what the rule checks. Send `null` to clear
@@ -69,9 +71,10 @@ export class EvaluationRulesClient {
    *   evaluate every item the rule's `dataModel` covers.
    * @param threadTimelimit For `THREAD` rules, the seconds of inactivity to
    *   wait before evaluating a thread, so an in-progress conversation is not
-   *   scored halfway. The minimum is 120, which leaves time for the last traces
-   *   to be stored. Send `null` to use the project's thread timelimit, which
-   *   defaults to 300.
+   *   scored halfway. For `TRACE` rules, the seconds after the trace's latest
+   *   span before it is evaluated. The minimum is 120 for `THREAD` rules and 10
+   *   for `TRACE` rules. Send `null` to use the project's thread idle time for
+   *   `THREAD` rules or trace idle time for `TRACE` rules.
    * @param overwriteEvals Re-evaluate items that already have results for this
    *   metric collection instead of skipping them. Defaults to `false` on
    *   create; omit it on an update to leave it unchanged.
@@ -160,9 +163,10 @@ export class EvaluationRulesClient {
    *   evaluate every item the rule's `dataModel` covers.
    * @param threadTimelimit For `THREAD` rules, the seconds of inactivity to
    *   wait before evaluating a thread, so an in-progress conversation is not
-   *   scored halfway. The minimum is 120, which leaves time for the last traces
-   *   to be stored. Send `null` to use the project's thread timelimit, which
-   *   defaults to 300.
+   *   scored halfway. For `TRACE` rules, the seconds after the trace's latest
+   *   span before it is evaluated. The minimum is 120 for `THREAD` rules and 10
+   *   for `TRACE` rules. Send `null` to use the project's thread idle time for
+   *   `THREAD` rules or trace idle time for `TRACE` rules.
    * @param overwriteEvals Re-evaluate items that already have results for this
    *   metric collection instead of skipping them. Defaults to `false` on
    *   create; omit it on an update to leave it unchanged.

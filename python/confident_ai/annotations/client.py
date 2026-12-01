@@ -41,7 +41,7 @@ class AnnotationsClient:
 
         Lists the annotations in your Confident AI project one page at a time,
         newest first by default. Filter by the trace, span or thread they were
-        left on, by rating scale, and by time window.
+        left on, by field type, and by time window.
 
         Args:
             page: The page of annotations to return. Defaults to 1.
@@ -97,7 +97,7 @@ class AnnotationsClient:
 
         Lists the annotations in your Confident AI project one page at a time,
         newest first by default. Filter by the trace, span or thread they were
-        left on, by rating scale, and by time window.
+        left on, by field type, and by time window.
 
         Args:
             page: The page of annotations to return. Defaults to 1.
@@ -138,10 +138,11 @@ class AnnotationsClient:
     def create(self, annotation: AnnotationInput) -> AnnotationRef:
         """Create Annotation
 
-        Records a rating against exactly one trace, span or thread, and returns
-        its id. The target must already exist in your project. A rating on a
-        `THUMBS_RATING` scale is 0 or 1; on a `FIVE_STAR_RATING` scale it is 1
-        to 5.
+        Records an annotation against exactly one trace, span or thread, and
+        returns its id. The target must already exist in your project. The
+        annotation is a rating or a text, number, boolean or choice value under
+        a `name` you choose, and no annotation field has to be set up for that
+        `name` first.
 
         Args:
             annotation: An annotation to record against exactly one target. Send
@@ -163,10 +164,11 @@ class AnnotationsClient:
     async def a_create(self, annotation: AnnotationInput) -> AnnotationRef:
         """Create Annotation
 
-        Records a rating against exactly one trace, span or thread, and returns
-        its id. The target must already exist in your project. A rating on a
-        `THUMBS_RATING` scale is 0 or 1; on a `FIVE_STAR_RATING` scale it is 1
-        to 5.
+        Records an annotation against exactly one trace, span or thread, and
+        returns its id. The target must already exist in your project. The
+        annotation is a rating or a text, number, boolean or choice value under
+        a `name` you choose, and no annotation field has to be set up for that
+        `name` first.
 
         Args:
             annotation: An annotation to record against exactly one target. Send
@@ -232,13 +234,18 @@ class AnnotationsClient:
     ) -> AnnotationRef:
         """Update Annotation
 
-        Updates the rating, scale or text of an annotation and returns its id.
-        The target it was left on cannot be changed: `expectedOutput` is
-        rejected on a thread annotation, and `expectedOutcome` on a trace or
-        span annotation.
+        Updates the value, field type or text of an annotation and returns its
+        id. A `value` sent without `fieldType` must fit the annotation's stored
+        field type. The target it was left on cannot be changed:
+        `expectedOutput` is rejected on a thread annotation, and
+        `expectedOutcome` on a trace or span annotation.
 
         Args:
             annotation_id: The id of the annotation.
+            field_type: The kind of value being recorded. Defaults to the stored
+                one, and is only changed when `value` is sent too.
+            value: The value to record, in the shape its `fieldType` expects, or
+                the stored field type's when `fieldType` is omitted.
             explanation: Why the annotation was given.
             expected_output: The output the target should have produced. Only
                 for an annotation left on a trace or span.
@@ -277,13 +284,18 @@ class AnnotationsClient:
     ) -> AnnotationRef:
         """Update Annotation
 
-        Updates the rating, scale or text of an annotation and returns its id.
-        The target it was left on cannot be changed: `expectedOutput` is
-        rejected on a thread annotation, and `expectedOutcome` on a trace or
-        span annotation.
+        Updates the value, field type or text of an annotation and returns its
+        id. A `value` sent without `fieldType` must fit the annotation's stored
+        field type. The target it was left on cannot be changed:
+        `expectedOutput` is rejected on a thread annotation, and
+        `expectedOutcome` on a trace or span annotation.
 
         Args:
             annotation_id: The id of the annotation.
+            field_type: The kind of value being recorded. Defaults to the stored
+                one, and is only changed when `value` is sent too.
+            value: The value to record, in the shape its `fieldType` expects, or
+                the stored field type's when `fieldType` is omitted.
             explanation: Why the annotation was given.
             expected_output: The output the target should have produced. Only
                 for an annotation left on a trace or span.

@@ -20,7 +20,7 @@ def an_organization(**overrides: Any) -> Dict[str, Any]:
 
 def an_api_key(**overrides: Any) -> Dict[str, Any]:
     return {
-        "id": 1,
+        "id": "<API-KEY-ID>",
         "name": "CI",
         "valid": True,
         "created_at": "2026-01-01T00:00:00.000Z",
@@ -94,26 +94,30 @@ def test_api_key_lifecycle(client, http):
 
     http.enqueue_data({"apiKeys": [an_api_key()]})
     listed = organization.list_api_keys()
-    assert listed.api_keys[0].id == 1
+    assert listed.api_keys[0].id == "<API-KEY-ID>"
     assert http.last["url"].endswith("/v2/organization/api-keys")
 
-    http.enqueue_data(an_api_key(id=2, value="confident_us_org_secret"))
+    http.enqueue_data(
+        an_api_key(id="<OTHER-API-KEY-ID>", value="confident_us_org_secret")
+    )
     created = organization.create_api_key("CI")
     assert created.value == "confident_us_org_secret"
     assert http.last["method"] == "POST"
     # An optional nobody set is left out of the body, not sent as null.
     assert http.last["json"] == {"name": "CI"}
 
-    http.enqueue_data(an_api_key(id=2, valid=False))
-    updated = organization.update_api_key("2", False)
+    http.enqueue_data(an_api_key(id="<OTHER-API-KEY-ID>", valid=False))
+    updated = organization.update_api_key("<OTHER-API-KEY-ID>", False)
     assert updated.valid is False
     assert http.last["method"] == "PUT"
     assert http.last["json"] == {"valid": False}
-    assert http.last["url"].endswith("/v2/organization/api-keys/2")
+    assert http.last["url"].endswith(
+        "/v2/organization/api-keys/<OTHER-API-KEY-ID>"
+    )
 
-    http.enqueue_data({"id": 2})
-    deleted = organization.delete_api_key("2")
-    assert deleted.id == 2
+    http.enqueue_data({"id": "<OTHER-API-KEY-ID>"})
+    deleted = organization.delete_api_key("<OTHER-API-KEY-ID>")
+    assert deleted.id == "<OTHER-API-KEY-ID>"
     assert http.last["method"] == "DELETE"
 
 
@@ -169,7 +173,7 @@ def test_create_invitations_sends_the_organization_role_id(client, http):
         {
             "invitations": [
                 {
-                    "id": 1,
+                    "id": "<INVITATION-ID>",
                     "email": "new@acme.com",
                     "status": "PENDING",
                     "created_at": "2026-01-01T00:00:00.000Z",

@@ -53,13 +53,13 @@ export class OrganizationOperations {
    *
    * Sets, replaces, or clears your organization's stored credential for a
    * single model provider, which every project without credentials of its own
-   * then uses. TypeSafe credentials are project scoped and are rejected here.
-   * This is a write-only surface: there is no read endpoint, and the response
-   * returns every credential masked. It writes the provider's credential named
-   * "Default", creating it if missing, and leaves any other credentials stored
-   * for that provider on the Confident AI platform in place. A provider your
-   * organization's model provider policy does not allow cannot have a
-   * credential set (`403`), though clearing one is always permitted.
+   * then uses. TypeSafe and Hume credentials are project scoped and are
+   * rejected here. This is a write-only surface: there is no read endpoint, and
+   * the response returns every credential masked. It writes the provider's
+   * credential named "Default", creating it if missing, and leaves any other
+   * credentials stored for that provider on the Confident AI platform in place.
+   * A provider your organization's model provider policy does not allow cannot
+   * have a credential set (`403`), though clearing one is always permitted.
    *
    * @param apiKey The provider's API key, for the API-key providers only. Send
    *   the raw secret to set it, or `null` to clear it; a masked value read back

@@ -46,7 +46,7 @@ describe("projects", () => {
         created_at: "2026-01-01T00:00:00.000Z",
       },
       apiKey: {
-        id: 7,
+        id: "<API-KEY-ID>",
         name: "Default Key",
         valid: true,
         value: "confident_us_proj_secret",
@@ -152,7 +152,7 @@ describe("projects", () => {
     mockData({
       invitations: [
         {
-          id: 1,
+          id: "<INVITATION-ID>",
           email: "new@acme.com",
           status: "PENDING",
           created_at: "2026-01-01T00:00:00.000Z",
