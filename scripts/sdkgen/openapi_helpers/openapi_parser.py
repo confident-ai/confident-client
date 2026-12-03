@@ -48,6 +48,34 @@ def component_at(ref: str, components: Dict[str, Any]) -> Any:
     return held
 
 
+def drop_constraint_only_unions(node: Any) -> None:
+    """Drop each `anyOf` or `oneOf` that only names properties to send, in place.
+
+    A branch holding nothing but `required` declares no type. The cloud spec
+    writes such a union to say "send this property or its deprecated alias",
+    which an SDK type cannot express, so the object keeps both properties
+    optional and the server enforces that one of them is sent. Applied to the
+    loaded spec so every renderer sees a plain object rather than a union.
+    """
+    if isinstance(node, dict):
+        for keyword in ("anyOf", "oneOf"):
+            branches = node.get(keyword)
+            if (
+                isinstance(branches, list)
+                and branches
+                and all(
+                    isinstance(branch, dict) and set(branch) == {"required"}
+                    for branch in branches
+                )
+            ):
+                del node[keyword]
+        for value in node.values():
+            drop_constraint_only_unions(value)
+    elif isinstance(node, list):
+        for item in node:
+            drop_constraint_only_unions(item)
+
+
 def merge_write_schemas(spec: Dict[str, Any]) -> None:
     """Send each merged write schema as its read schema, in place.
 

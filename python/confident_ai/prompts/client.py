@@ -7,6 +7,11 @@ from confident_ai.api import Api
 from confident_ai.prompts.operations import PromptsOperations
 from confident_ai.prompts.branches.operations import BranchesOperations
 from confident_ai.prompts.commits.operations import CommitsOperations
+from confident_ai.prompts.labels.operations import LabelsOperations
+from confident_ai.prompts.prompt_actions.operations import (
+    PromptActionsOperations,
+)
+from confident_ai.prompts.pull_requests.operations import PullRequestsOperations
 from confident_ai.prompts.versions.operations import VersionsOperations
 
 
@@ -14,6 +19,9 @@ class PromptsClient(
     PromptsOperations,
     BranchesOperations,
     CommitsOperations,
+    LabelsOperations,
+    PromptActionsOperations,
+    PullRequestsOperations,
     VersionsOperations,
 ):
     def __init__(self, api: Api) -> None:

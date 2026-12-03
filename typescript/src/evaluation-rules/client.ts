@@ -44,21 +44,25 @@ export class EvaluationRulesClient {
   /**
    * Create Evaluation Rule
    *
-   * Creates a standing rule that runs a metric collection against matching
-   * production traces, spans or threads as they arrive, and returns its id.
-   * Running metrics consumes LLM usage. The collection's turn type must match
-   * the rule — `THREAD` rules need a multi-turn collection, `TRACE` and `SPAN`
-   * rules a single-turn one — and only one enabled `THREAD` rule may target a
-   * given collection.
+   * Creates a standing rule that runs an evaluator collection, or classifiers
+   * picked by `classifierIds`, against matching production traces, spans or
+   * threads as they arrive, and returns its id. Running evaluators consumes LLM
+   * usage. The collection's turn type must match the rule — `THREAD` rules need
+   * a multi-turn collection, `TRACE` and `SPAN` rules a single-turn one — and
+   * only one enabled `THREAD` rule may target a given collection.
    *
    * @param name A name for the rule, unique within the project.
-   * @param metricCollectionId The id of the metric collection to run. It must
-   *   be multi-turn for `THREAD` rules and single-turn for `SPAN` rules. A
-   *   `TRACE` rule takes either: a single-turn collection scores the trace's
-   *   input and output, and a multi-turn one scores the conversation inside the
-   *   trace.
    * @param enabled Whether the rule evaluates matching items as they arrive.
    *   Defaults to `true`.
+   * @param evaluatorCollectionId The id of the collection to run. Its scorers
+   *   must be multi-turn for `THREAD` rules and single-turn for `SPAN` rules. A
+   *   `TRACE` rule takes either: a single-turn collection scores the trace's
+   *   input and output, and a multi-turn one scores the conversation inside the
+   *   trace. Send either this or `classifierIds`, not both.
+   * @param classifierIds The ids of classifiers the rule runs directly, instead
+   *   of a collection. Send either this or `evaluatorCollectionId`, not both.
+   * @param metricCollectionId Deprecated: use `evaluatorCollectionId`, which
+   *   holds the same value.
    * @param description A note about what the rule checks. Send `null` to clear
    *   it.
    * @param sampleRate The fraction of matching items to evaluate, between 0 and
@@ -76,15 +80,17 @@ export class EvaluationRulesClient {
    *   for `TRACE` rules. Send `null` to use the project's thread idle time for
    *   `THREAD` rules or trace idle time for `TRACE` rules.
    * @param overwriteEvals Re-evaluate items that already have results for this
-   *   metric collection instead of skipping them. Defaults to `false` on
+   *   evaluator collection instead of skipping them. Defaults to `false` on
    *   create; omit it on an update to leave it unchanged.
    */
   async create(
     name: string,
     dataModel: EvaluationRuleDataModel,
-    metricCollectionId: string,
     options: {
       enabled?: boolean;
+      evaluatorCollectionId?: string;
+      classifierIds?: string[];
+      metricCollectionId?: string;
       description?: string | null;
       sampleRate?: number;
       spanType?: SpanType | null;
@@ -95,6 +101,9 @@ export class EvaluationRulesClient {
   ): Promise<EvaluationRuleRef> {
     const {
       enabled,
+      evaluatorCollectionId,
+      classifierIds,
+      metricCollectionId,
       description,
       sampleRate,
       spanType,
@@ -109,8 +118,10 @@ export class EvaluationRulesClient {
         body: {
           name,
           dataModel,
-          metricCollectionId,
           enabled,
+          evaluatorCollectionId,
+          classifierIds,
+          metricCollectionId,
           description,
           sampleRate,
           spanType,
@@ -126,7 +137,8 @@ export class EvaluationRulesClient {
    * Get Evaluation Rule
    *
    * Retrieves an evaluation rule by id with its full configuration, including
-   * the filters an item must match and the id of the metric collection it runs.
+   * the filters an item must match and the id of the evaluator collection it
+   * runs.
    *
    * @param evaluationRuleId The id of the evaluation rule.
    */
@@ -145,12 +157,24 @@ export class EvaluationRulesClient {
    * changed; omitting a field leaves it untouched, and sending `null` clears
    * it. Constraints are re-checked against the rule the update produces, not
    * just the fields you sent, so switching a rule to `THREAD` still requires a
-   * multi-turn metric collection.
+   * multi-turn evaluator collection. A rule runs either a collection or
+   * classifiers picked directly: classifiers the rule runs are kept unless you
+   * send `classifierIds`, and setting a collection on a rule that runs
+   * classifiers directly is rejected unless you also send `classifierIds: []`.
    *
    * @param evaluationRuleId The id of the evaluation rule.
    * @param name A new name for the rule, unique within the project.
    * @param enabled Whether the rule evaluates matching items as they arrive.
-   * @param metricCollectionId The id of a different metric collection to run.
+   * @param evaluatorCollectionId The id of a different collection to run. A
+   *   rule runs either a collection or classifiers picked directly, so setting
+   *   a collection on a rule that runs classifiers directly is rejected unless
+   *   you also send `classifierIds: []`. Send `null` to stop running the
+   *   collection, together with `classifierIds`.
+   * @param classifierIds The ids of classifiers the rule runs directly,
+   *   replacing the ones it runs now. Omit it to keep them; send `[]` to stop
+   *   running them.
+   * @param metricCollectionId Deprecated: use `evaluatorCollectionId`, which
+   *   holds the same value.
    * @param description A note about what the rule checks. Send `null` to clear
    *   it.
    * @param sampleRate The fraction of matching items to evaluate, between 0 and
@@ -168,7 +192,7 @@ export class EvaluationRulesClient {
    *   for `TRACE` rules. Send `null` to use the project's thread idle time for
    *   `THREAD` rules or trace idle time for `TRACE` rules.
    * @param overwriteEvals Re-evaluate items that already have results for this
-   *   metric collection instead of skipping them. Defaults to `false` on
+   *   evaluator collection instead of skipping them. Defaults to `false` on
    *   create; omit it on an update to leave it unchanged.
    */
   async update(
@@ -177,7 +201,9 @@ export class EvaluationRulesClient {
       name?: string;
       enabled?: boolean;
       dataModel?: EvaluationRuleDataModel;
-      metricCollectionId?: string;
+      evaluatorCollectionId?: string | null;
+      classifierIds?: string[];
+      metricCollectionId?: string | null;
       description?: string | null;
       sampleRate?: number;
       spanType?: SpanType | null;
@@ -190,6 +216,8 @@ export class EvaluationRulesClient {
       name,
       enabled,
       dataModel,
+      evaluatorCollectionId,
+      classifierIds,
       metricCollectionId,
       description,
       sampleRate,
@@ -206,6 +234,8 @@ export class EvaluationRulesClient {
           name,
           enabled,
           dataModel,
+          evaluatorCollectionId,
+          classifierIds,
           metricCollectionId,
           description,
           sampleRate,
@@ -222,8 +252,8 @@ export class EvaluationRulesClient {
   /**
    * Delete Evaluation Rule
    *
-   * Permanently deletes an evaluation rule. Metric results it already produced
-   * are kept; only the rule stops running. This action cannot be undone.
+   * Permanently deletes an evaluation rule. Results it already produced are
+   * kept; only the rule stops running. This action cannot be undone.
    *
    * @param evaluationRuleId The id of the evaluation rule.
    */

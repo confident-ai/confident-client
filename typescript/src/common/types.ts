@@ -26,6 +26,12 @@ export enum AuditLogExportStatus {
   ERRORED = "ERRORED",
 }
 
+export enum EvalMode {
+  LLM = "LLM",
+  HYBRID = "HYBRID",
+  DECISION = "DECISION",
+}
+
 export enum EvaluationErrorType {
   AI_CONNECTION_ERROR = "AI_CONNECTION_ERROR",
   TRANSFORMER_ERROR = "TRANSFORMER_ERROR",
@@ -144,12 +150,24 @@ export enum ScheduleRecurrenceType {
   INTERVAL = "INTERVAL",
 }
 
+export enum SpanLevel {
+  DEBUG = "DEBUG",
+  INFO = "INFO",
+}
+
 export enum SpanType {
   SPAN = "SPAN",
   AGENT = "AGENT",
   TOOL = "TOOL",
   RETRIEVER = "RETRIEVER",
   LLM = "LLM",
+}
+
+export enum TestRunStatus {
+  IN_PROGRESS = "IN_PROGRESS",
+  COMPLETED = "COMPLETED",
+  ERRORED = "ERRORED",
+  CANCELLED = "CANCELLED",
 }
 
 export enum ToolCallType {
@@ -445,6 +463,7 @@ export interface FilterSetGroupFilter {
     | "Model"
     | "Provider"
     | "Integration"
+    | "Level"
     | "Temperature"
     | "Top-P"
     | "Max tokens"
@@ -661,7 +680,18 @@ export interface PromptMetricConfigMessage {
 }
 
 export interface PromptMetricConfigVariables {
-  field: "input" | "output" | "metadata" | "tools_called" | "trace";
+  field:
+    | "input"
+    | "output"
+    | "metadata"
+    | "tools_called"
+    | "trace"
+    | "turns"
+    | "scenario"
+    | "expected_outcome"
+    | "user_description"
+    | "chatbot_role"
+    | "context";
   path: (string | number)[];
 }
 
@@ -730,8 +760,53 @@ export interface MetricInput {
   promptConfig?: PromptMetricConfig;
 }
 
+export interface MetricListSkipped {
+  name: string;
+  error: string;
+}
+
 export interface MetricList {
   metrics: Metric[];
+  skipped?: MetricListSkipped[];
+}
+
+export interface MetricRefInput {
+  name: string;
+}
+
+export interface MetricSummary {
+  id: string;
+  name: string;
+}
+
+export interface MetricSetting {
+  metric: MetricSummary;
+  activated: boolean;
+  threshold: number;
+  includeReason: boolean;
+  strictMode: boolean;
+  sampleRate: number;
+  evaluationModelProvider: ModelProvider | null;
+  evaluationModelName: string | null;
+  evaluationModelCredentialId: string | null;
+  decisionModelProvider: ModelProvider | null;
+  decisionModelName: string | null;
+  evalMode: EvalMode | null;
+}
+
+export interface MetricSettingInput {
+  metric: MetricRefInput;
+  activated?: boolean;
+  threshold?: number;
+  includeReason?: boolean;
+  strictMode?: boolean;
+  sampleRate?: number;
+  evaluationModelProvider?: ModelProvider | null;
+  evaluationModelName?: string | null;
+  evaluationModelCredentialId?: string | null;
+  decisionModelProvider?: ModelProvider | null;
+  decisionModelName?: string | null;
+  evalMode?: EvalMode | null;
 }
 
 export interface Model {
@@ -846,6 +921,7 @@ export interface Span {
   endTime: string;
   error: string | null;
   integration: string | null;
+  level: SpanLevel | null;
   provider: string | null;
   model: string | null;
   endpoint: string | null;

@@ -285,6 +285,8 @@ class DatasetsOperations:
         self,
         dataset_id: str,
         *,
+        evaluator_collection: Optional[str] = None,
+        trace_evaluator_collection: Optional[str] = None,
         metric_collection: Optional[str] = None,
         trace_metric_collection: Optional[str] = None,
         identifier: Optional[str] = None,
@@ -303,20 +305,24 @@ class DatasetsOperations:
     ) -> RunDatasetEvaluationResult:
         """Run Dataset Evaluation
 
-        Starts an evaluation of the dataset's finalized goldens against a metric
-        collection and returns the test run it is evaluated in. It runs
-        asynchronously, so this returns as soon as the run is created. By
+        Starts an evaluation of the dataset's finalized goldens against an
+        evaluator collection and returns the test run it is evaluated in. It
+        runs asynchronously, so this returns as soon as the run is created. By
         default the goldens' stored actual outputs are evaluated; supply
         `aiConnectionId` or `promptAlias`, never both, to generate them first.
 
         Args:
             dataset_id: The unique id of the dataset.
-            metric_collection: The name of the metric collection to evaluate
-                against. Names come from the list metric collections endpoint.
-                Required unless `traceMetricCollection` is set.
-            trace_metric_collection: The name of a single-turn metric collection
-                to score each test case's linked trace with, for runs that call
-                a traced voice connection.
+            evaluator_collection: The name of the evaluator collection to
+                evaluate against. Names come from the list evaluator collections
+                endpoint. Required unless `traceEvaluatorCollection` is set.
+            trace_evaluator_collection: The name of a single-turn evaluator
+                collection to score each test case's linked trace with, for runs
+                that call a traced voice connection.
+            metric_collection: Deprecated: use `evaluatorCollection`, which
+                holds the same value.
+            trace_metric_collection: Deprecated: use `traceEvaluatorCollection`,
+                which holds the same value.
             identifier: A label for the resulting test run, used to recognise it
                 in the test runs list.
             version: The dataset version to evaluate. Omit this field to
@@ -363,6 +369,8 @@ class DatasetsOperations:
             response_schema=RunDatasetEvaluationResult,
             request_schema=RunDatasetEvaluationInput,
             body={
+                "evaluatorCollection": evaluator_collection,
+                "traceEvaluatorCollection": trace_evaluator_collection,
                 "metricCollection": metric_collection,
                 "traceMetricCollection": trace_metric_collection,
                 "identifier": identifier,
@@ -386,6 +394,8 @@ class DatasetsOperations:
         self,
         dataset_id: str,
         *,
+        evaluator_collection: Optional[str] = None,
+        trace_evaluator_collection: Optional[str] = None,
         metric_collection: Optional[str] = None,
         trace_metric_collection: Optional[str] = None,
         identifier: Optional[str] = None,
@@ -404,20 +414,24 @@ class DatasetsOperations:
     ) -> RunDatasetEvaluationResult:
         """Run Dataset Evaluation
 
-        Starts an evaluation of the dataset's finalized goldens against a metric
-        collection and returns the test run it is evaluated in. It runs
-        asynchronously, so this returns as soon as the run is created. By
+        Starts an evaluation of the dataset's finalized goldens against an
+        evaluator collection and returns the test run it is evaluated in. It
+        runs asynchronously, so this returns as soon as the run is created. By
         default the goldens' stored actual outputs are evaluated; supply
         `aiConnectionId` or `promptAlias`, never both, to generate them first.
 
         Args:
             dataset_id: The unique id of the dataset.
-            metric_collection: The name of the metric collection to evaluate
-                against. Names come from the list metric collections endpoint.
-                Required unless `traceMetricCollection` is set.
-            trace_metric_collection: The name of a single-turn metric collection
-                to score each test case's linked trace with, for runs that call
-                a traced voice connection.
+            evaluator_collection: The name of the evaluator collection to
+                evaluate against. Names come from the list evaluator collections
+                endpoint. Required unless `traceEvaluatorCollection` is set.
+            trace_evaluator_collection: The name of a single-turn evaluator
+                collection to score each test case's linked trace with, for runs
+                that call a traced voice connection.
+            metric_collection: Deprecated: use `evaluatorCollection`, which
+                holds the same value.
+            trace_metric_collection: Deprecated: use `traceEvaluatorCollection`,
+                which holds the same value.
             identifier: A label for the resulting test run, used to recognise it
                 in the test runs list.
             version: The dataset version to evaluate. Omit this field to
@@ -464,6 +478,8 @@ class DatasetsOperations:
             response_schema=RunDatasetEvaluationResult,
             request_schema=RunDatasetEvaluationInput,
             body={
+                "evaluatorCollection": evaluator_collection,
+                "traceEvaluatorCollection": trace_evaluator_collection,
                 "metricCollection": metric_collection,
                 "traceMetricCollection": trace_metric_collection,
                 "identifier": identifier,

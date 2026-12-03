@@ -7,9 +7,24 @@ import {
   MLLMImageInput,
   ModelProvider,
   PromptType,
+  TestRunStatus,
   Tool,
   ToolMode,
+  UserReference,
 } from "../common/types";
+
+export enum PRStatus {
+  OPEN = "OPEN",
+  MERGED = "MERGED",
+  CLOSED = "CLOSED",
+}
+
+export enum PromptActionTrigger {
+  COMMIT = "COMMIT",
+  VERSION = "VERSION",
+  MERGE = "MERGE",
+  PULL_REQUEST = "PULL_REQUEST",
+}
 
 export enum PromptInterpolationType {
   MUSTACHE = "MUSTACHE",
@@ -23,6 +38,12 @@ export enum PromptOutputType {
   TEXT = "TEXT",
   JSON = "JSON",
   SCHEMA = "SCHEMA",
+}
+
+export enum PromptTestRunSource {
+  AUTOMATED = "automated",
+  EXPERIMENT = "experiment",
+  API = "api",
 }
 
 export enum ReasoningEffort {
@@ -49,6 +70,25 @@ export interface CreatePromptVersionInput {
 export interface CreatePromptVersionResult {
   version: string;
   hash: string;
+}
+
+export interface EvalTask {
+  id: string;
+  name: string;
+  datasetId: string | null;
+  evaluatorCollectionId: string | null;
+  variableMapping: Record<string, string> | null;
+}
+
+export interface EvalTaskInput {
+  name: string;
+  datasetId?: string | null;
+  evaluatorCollectionId?: string | null;
+  variableMapping?: Record<string, string> | null;
+}
+
+export interface MergePromptBranchInput {
+  message?: string;
 }
 
 export interface PromptMessageToolCallFunction {
@@ -120,6 +160,30 @@ export interface MessagesPromptInput {
   imagesMapping?: Record<string, MLLMImageInput>;
 }
 
+export interface PromptAction {
+  id: string;
+  promptId: string;
+  enabled: boolean;
+  trigger: PromptActionTrigger[];
+  evalTask: EvalTask;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface PromptActionInput {
+  trigger: PromptActionTrigger[];
+  evalTask: EvalTaskInput;
+  enabled?: boolean;
+}
+
+export interface PromptActionList {
+  promptActions: PromptAction[];
+}
+
+export interface PromptActionRef {
+  id: string;
+}
+
 export interface PromptBranch {
   id: string;
   name: string;
@@ -143,6 +207,45 @@ export interface PromptCommitList {
   commits: PromptCommit[];
 }
 
+export interface PromptCommitTestRunSummary {
+  id: string;
+  createdAt: string;
+  identifier: string | null;
+  status: TestRunStatus;
+  source: PromptTestRunSource;
+  testsPassed: number;
+  testsFailed: number;
+  totalTests: number;
+  runDuration: number;
+  evaluationCost: number | null;
+  datasetAlias: string | null;
+  evaluatorCollectionName: string | null;
+  actionName: string | null;
+}
+
+export interface PromptCommitTestRunList {
+  testRuns: PromptCommitTestRunSummary[];
+  totalTestRuns: number;
+  page: number;
+  pageSize: number;
+}
+
+export interface PromptDetail {
+  id: string;
+  alias: string;
+  type: PromptType;
+  labels: string[];
+}
+
+export interface PromptLabel {
+  label: string;
+  version: string;
+}
+
+export interface PromptLabelList {
+  labels: PromptLabel[];
+}
+
 export interface PromptSummary {
   id: string;
   alias: string;
@@ -151,6 +254,54 @@ export interface PromptSummary {
 
 export interface PromptList {
   prompts: PromptSummary[];
+}
+
+export interface PromptPullRequest {
+  id: string;
+  title: string;
+  status: PRStatus;
+  sourceBranchId: string;
+  targetBranchId: string;
+  createdBy: UserReference;
+  createdAt: string;
+  mergedAt: string | null;
+  description: string | null;
+  mergedBy: UserReference | null;
+  mergeCommit: PromptCommit | null;
+  updatedAt: string;
+}
+
+export interface PromptPullRequestInput {
+  title: string;
+  description?: string | null;
+  sourceBranchId?: string;
+  targetBranchId?: string;
+}
+
+export interface PromptPullRequestSummary {
+  id: string;
+  title: string;
+  status: PRStatus;
+  sourceBranchId: string;
+  targetBranchId: string;
+  createdBy: UserReference;
+  createdAt: string;
+  mergedAt: string | null;
+}
+
+export interface PromptPullRequestList {
+  pullRequests: PromptPullRequestSummary[];
+  totalPullRequests: number;
+  page: number;
+  pageSize: number;
+}
+
+export interface PromptPullRequestRef {
+  id: string;
+}
+
+export interface PromptRef {
+  id: string;
 }
 
 export interface PromptVersion {
@@ -166,6 +317,10 @@ export interface PromptVersionList {
 export interface PushPromptResult {
   promptId: string;
   hash: string;
+}
+
+export interface SetPromptLabelInput {
+  version: string;
 }
 
 export interface TextPrompt {
@@ -196,8 +351,22 @@ export interface TextPromptInput {
   imagesMapping?: Record<string, MLLMImageInput>;
 }
 
+export interface UpdatePromptActionInput {
+  trigger?: PromptActionTrigger[];
+  evalTask?: EvalTaskInput;
+  enabled?: boolean;
+}
+
 export interface UpdatePromptBranchInput {
   name: string;
+}
+
+export interface UpdatePromptCommitInput {
+  message: string;
+}
+
+export interface UpdatePromptInput {
+  alias: string;
 }
 
 export type Prompt = TextPrompt | MessagesPrompt;

@@ -49,6 +49,7 @@ from sdkgen.generate_files import (
     is_generated,
 )
 from sdkgen.openapi_helpers.openapi_parser import (
+    drop_constraint_only_unions,
     generated_routes,
     merge_write_schemas,
     operations_by_resource,
@@ -91,6 +92,7 @@ def load_schemas(spec_dir: Path) -> Tuple[Dict[str, Any], Dict[str, Any]]:
         )
 
     spec = yaml.safe_load(spec_path.read_text())
+    drop_constraint_only_unions(spec)
     merge_write_schemas(spec)
     return spec, spec.get("components") or {}
 

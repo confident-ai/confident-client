@@ -5,7 +5,13 @@
 
 import { Api, HttpMethods } from "../api";
 import { Endpoints } from "../endpoints";
-import { Prompt, PromptInput, PromptList, PushPromptResult } from "./types";
+import {
+  PromptDetail,
+  PromptInput,
+  PromptList,
+  PromptRef,
+  PushPromptResult,
+} from "./types";
 
 export class PromptsOperations {
   constructor(protected readonly api: Api) {}
@@ -42,18 +48,55 @@ export class PromptsOperations {
   }
 
   /**
-   * Pull Prompt by Label
+   * Get Prompt
    *
-   * Retrieves the prompt version carrying `label`.
+   * Retrieves the prompt with the given id: its alias, type and the labels
+   * defined on it. To pull its content, use the pull endpoints.
    *
    * @param promptId The unique id of the prompt.
-   * @param label The label of the version to pull.
    */
-  async getByLabel(promptId: string, label: string): Promise<Prompt> {
-    return this.api.sendRequest<Prompt>(
+  async get(promptId: string): Promise<PromptDetail> {
+    return this.api.sendRequest<PromptDetail>(
       HttpMethods.GET,
-      Endpoints.PROMPT_LABEL_ENDPOINT,
-      { urlParams: { promptId, label } },
+      Endpoints.PROMPT_ENDPOINT,
+      { urlParams: { promptId } },
+    );
+  }
+
+  /**
+   * Update Prompt
+   *
+   * Renames the prompt by changing its `alias`, which must be unique within
+   * your project, and returns the updated prompt. The prompt keeps its id,
+   * commits, versions and labels, but pulls by the previous alias stop
+   * resolving.
+   *
+   * @param promptId The unique id of the prompt.
+   * @param alias The new alias of the prompt, unique within your project. Pulls
+   *   by the previous alias stop resolving once the prompt is renamed.
+   */
+  async update(promptId: string, alias: string): Promise<PromptDetail> {
+    return this.api.sendRequest<PromptDetail>(
+      HttpMethods.PUT,
+      Endpoints.PROMPT_ENDPOINT,
+      { body: { alias }, urlParams: { promptId } },
+    );
+  }
+
+  /**
+   * Delete Prompt
+   *
+   * Permanently deletes the prompt with all of its commits, branches, versions
+   * and labels. This cannot be undone. A prompt referenced by an AI connection
+   * cannot be deleted.
+   *
+   * @param promptId The unique id of the prompt.
+   */
+  async delete(promptId: string): Promise<PromptRef> {
+    return this.api.sendRequest<PromptRef>(
+      HttpMethods.DELETE,
+      Endpoints.PROMPT_ENDPOINT,
+      { urlParams: { promptId } },
     );
   }
 }

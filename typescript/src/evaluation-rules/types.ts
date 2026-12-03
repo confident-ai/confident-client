@@ -15,7 +15,9 @@ export interface CreateEvaluationRuleInput {
   name: string;
   enabled?: boolean;
   dataModel: EvaluationRuleDataModel;
-  metricCollectionId: string;
+  evaluatorCollectionId?: string;
+  classifierIds?: string[];
+  metricCollectionId?: string;
   description?: string | null;
   sampleRate?: number;
   spanType?: SpanType | null;
@@ -35,7 +37,9 @@ export interface EvaluationRule {
   filters: FilterSet | null;
   threadTimelimit: number | null;
   overwriteEvals: boolean;
+  evaluatorCollectionId: string | null;
   metricCollectionId: string | null;
+  classifierIds: string[];
   createdAt: string;
   updatedAt: string;
 }
@@ -62,7 +66,9 @@ export interface UpdateEvaluationRuleInput {
   name?: string;
   enabled?: boolean;
   dataModel?: EvaluationRuleDataModel;
-  metricCollectionId?: string;
+  evaluatorCollectionId?: string | null;
+  classifierIds?: string[];
+  metricCollectionId?: string | null;
   description?: string | null;
   sampleRate?: number;
   spanType?: SpanType | null;

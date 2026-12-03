@@ -78,6 +78,12 @@ class Endpoints(Enum):
     EVALUATION_RULES_ENDPOINT = "/v2/evaluation-rules"
     EVALUATION_RULE_ENDPOINT = "/v2/evaluation-rules/:evaluationRuleId"
 
+    # evaluator-collections
+    EVALUATOR_COLLECTIONS_ENDPOINT = "/v2/evaluator-collections"
+    EVALUATOR_COLLECTION_ENDPOINT = (
+        "/v2/evaluator-collections/:evaluatorCollectionId"
+    )
+
     # export-destinations
     EXPORT_DESTINATIONS_ENDPOINT = "/v2/export-destinations"
     EXPORT_DESTINATION_ENDPOINT = "/v2/export-destinations/:exportDestinationId"
@@ -241,11 +247,33 @@ class Endpoints(Enum):
 
     # prompts
     PROMPTS_ENDPOINT = "/v2/prompts"
+    PROMPT_ENDPOINT = "/v2/prompts/:promptId"
     PROMPT_BRANCHES_ENDPOINT = "/v2/prompts/:promptId/branches"
     PROMPT_BRANCH_ENDPOINT = "/v2/prompts/:promptId/branches/:branchId"
+    PROMPT_BRANCH_MERGE_ENDPOINT = (
+        "/v2/prompts/:promptId/branches/:branchId/merge"
+    )
     PROMPT_COMMITS_ENDPOINT = "/v2/prompts/:promptId/commits"
     PROMPT_COMMIT_ENDPOINT = "/v2/prompts/:promptId/commits/:hash"
+    PROMPT_COMMIT_TEST_RUNS_ENDPOINT = (
+        "/v2/prompts/:promptId/commits/:hash/test-runs"
+    )
+    PROMPT_LABELS_ENDPOINT = "/v2/prompts/:promptId/labels"
     PROMPT_LABEL_ENDPOINT = "/v2/prompts/:promptId/labels/:label"
+    PROMPT_PROMPT_ACTIONS_ENDPOINT = "/v2/prompts/:promptId/prompt-actions"
+    PROMPT_PROMPT_ACTION_ENDPOINT = (
+        "/v2/prompts/:promptId/prompt-actions/:promptActionId"
+    )
+    PROMPT_PULL_REQUESTS_ENDPOINT = "/v2/prompts/:promptId/pull-requests"
+    PROMPT_PULL_REQUEST_ENDPOINT = (
+        "/v2/prompts/:promptId/pull-requests/:pullRequestId"
+    )
+    PROMPT_PULL_REQUEST_CLOSE_ENDPOINT = (
+        "/v2/prompts/:promptId/pull-requests/:pullRequestId/close"
+    )
+    PROMPT_PULL_REQUEST_MERGE_ENDPOINT = (
+        "/v2/prompts/:promptId/pull-requests/:pullRequestId/merge"
+    )
     PROMPT_VERSIONS_ENDPOINT = "/v2/prompts/:promptId/versions"
     PROMPT_VERSION_ENDPOINT = "/v2/prompts/:promptId/versions/:version"
 

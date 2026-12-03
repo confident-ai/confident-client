@@ -29,8 +29,9 @@ class TransformersClient:
         """List Transformers
 
         Lists the transformers in your Confident AI project one page at a time,
-        ordered by name. Use the returned ids for an AI connection's or a metric
-        collection's transformer fields; retrieve one by id to read its code.
+        ordered by name. Use the returned ids for an AI connection's or an
+        evaluator collection's transformer fields; retrieve one by id to read
+        its code.
 
         Args:
             page: The page to return. Defaults to 1.
@@ -50,8 +51,9 @@ class TransformersClient:
         """List Transformers
 
         Lists the transformers in your Confident AI project one page at a time,
-        ordered by name. Use the returned ids for an AI connection's or a metric
-        collection's transformer fields; retrieve one by id to read its code.
+        ordered by name. Use the returned ids for an AI connection's or an
+        evaluator collection's transformer fields; retrieve one by id to read
+        its code.
 
         Args:
             page: The page to return. Defaults to 1.
@@ -169,7 +171,7 @@ class TransformersClient:
 
         Renames a transformer, changes its description, or replaces its code,
         and returns it. Sending `codeDefinition` overwrites the stored code,
-        which every AI connection and metric collection already using this
+        which every AI connection and evaluator collection already using this
         transformer picks up on its next run.
 
         Args:
@@ -202,7 +204,7 @@ class TransformersClient:
 
         Renames a transformer, changes its description, or replaces its code,
         and returns it. Sending `codeDefinition` overwrites the stored code,
-        which every AI connection and metric collection already using this
+        which every AI connection and evaluator collection already using this
         transformer picks up on its next run.
 
         Args:

@@ -20,30 +20,47 @@ export class EvaluateClient {
   /**
    * Run Evals
    *
-   * Runs the metrics in `metricCollection` against your test cases and returns
-   * the test run id they were evaluated in. Send either single-turn test cases
-   * or multi-turn test cases, not both.
+   * Runs the evaluators in `evaluatorCollection` against your test cases and
+   * returns the test run id they were evaluated in. Send either single-turn
+   * test cases or multi-turn test cases, not both.
    *
-   * @param metricCollection The name of the metric collection you wish to use
-   *   for evaluation.
    * @param testCases This is the list of test cases to evaluate. Every test
    *   case in one request must be of the same kind — all single-turn, or all
    *   multi-turn.
+   * @param evaluatorCollection The name of the evaluator collection you wish to
+   *   use for evaluation.
+   * @param metricCollection Deprecated: use `evaluatorCollection`, which holds
+   *   the same value.
    * @param hyperparameters This is any hyperparameters like model or prompt you
    *   wish to associate with the test run.
    * @param identifier A unique identifier for the test run.
    */
   async runEvals(
-    metricCollection: string,
     testCases: TestCaseInput[],
-    hyperparameters?: Record<string, HyperparameterValueInput>,
-    identifier?: string,
+    options: {
+      evaluatorCollection?: string;
+      metricCollection?: string;
+      hyperparameters?: Record<string, HyperparameterValueInput>;
+      identifier?: string;
+    } = {},
   ): Promise<EvaluateResult> {
+    const {
+      evaluatorCollection,
+      metricCollection,
+      hyperparameters,
+      identifier,
+    } = options;
     return this.api.sendRequest<EvaluateResult>(
       HttpMethods.POST,
       Endpoints.EVALUATE_ENDPOINT,
       {
-        body: { metricCollection, testCases, hyperparameters, identifier },
+        body: {
+          testCases,
+          evaluatorCollection,
+          metricCollection,
+          hyperparameters,
+          identifier,
+        },
         mediaHolders: ["$.testCases.*"],
       },
     );
@@ -52,58 +69,84 @@ export class EvaluateClient {
   /**
    * Evaluate Span
    *
-   * Queues an evaluation of a span against the metrics in `metricCollection`.
-   * The evaluation runs in the background, and its results are stored on the
-   * span, so fetch the span to read them once it has finished.
+   * Queues an evaluation of a span against the evaluators in
+   * `evaluatorCollection`. The evaluation runs in the background, and its
+   * results are stored on the span, so fetch the span to read them once it has
+   * finished.
    *
    * @param spanUuid The unique identifier of the span.
-   * @param metricCollection The name of the single-turn metric collection you
-   *   wish to use for evaluation.
-   * @param overwriteMetrics Set this to `true` to re-run every metric in the
+   * @param evaluatorCollection The name of the single-turn evaluator collection
+   *   you wish to use for evaluation.
+   * @param metricCollection Deprecated: use `evaluatorCollection`, which holds
+   *   the same value.
+   * @param overwriteMetrics Set this to `true` to re-run every evaluator in the
    *   collection and replace the results already stored, and omit this field to
-   *   keep those results and only run the metrics that have none yet.
+   *   keep those results and only run the evaluators that have none yet.
    */
   async evaluateSpan(
     spanUuid: string,
-    metricCollection: string,
-    overwriteMetrics?: boolean,
+    options: {
+      evaluatorCollection?: string;
+      metricCollection?: string;
+      overwriteMetrics?: boolean;
+    } = {},
   ): Promise<EvaluateSpanResult> {
+    const { evaluatorCollection, metricCollection, overwriteMetrics } = options;
     return this.api.sendRequest<EvaluateSpanResult>(
       HttpMethods.POST,
       Endpoints.EVALUATE_SPAN_ENDPOINT,
-      { body: { metricCollection, overwriteMetrics }, urlParams: { spanUuid } },
+      {
+        body: { evaluatorCollection, metricCollection, overwriteMetrics },
+        urlParams: { spanUuid },
+      },
     );
   }
 
   /**
    * Evaluate Thread
    *
-   * Queues an evaluation of a thread against the multi-turn metrics in
-   * `metricCollection`. The evaluation runs in the background, and its results
-   * are stored on the thread, so fetch the thread to read them once it has
-   * finished.
+   * Queues an evaluation of a thread against the multi-turn evaluators in
+   * `evaluatorCollection`. The evaluation runs in the background, and its
+   * results are stored on the thread, so fetch the thread to read them once it
+   * has finished.
    *
    * @param threadId The id of the thread, as you supplied it when creating its
    *   traces.
-   * @param metricCollection The name of the multi-turn metric collection you
-   *   wish to use for evaluation.
+   * @param evaluatorCollection The name of the multi-turn evaluator collection
+   *   you wish to use for evaluation.
+   * @param metricCollection Deprecated: use `evaluatorCollection`, which holds
+   *   the same value.
    * @param chatbotRole This is the role of the chatbot in the thread, which the
    *   multi-turn metrics that judge role adherence evaluate the thread against.
-   * @param overwriteMetrics Set this to `true` to re-run every metric in the
+   * @param overwriteMetrics Set this to `true` to re-run every evaluator in the
    *   collection and replace the results already stored, and omit this field to
-   *   keep those results and only run the metrics that have none yet.
+   *   keep those results and only run the evaluators that have none yet.
    */
   async evaluateThread(
     threadId: string,
-    metricCollection: string,
-    chatbotRole?: string,
-    overwriteMetrics?: boolean,
+    options: {
+      evaluatorCollection?: string;
+      metricCollection?: string;
+      chatbotRole?: string;
+      overwriteMetrics?: boolean;
+    } = {},
   ): Promise<EvaluateThreadResult> {
+    const {
+      evaluatorCollection,
+      metricCollection,
+      chatbotRole,
+      overwriteMetrics,
+    } = options;
     return this.api.sendRequest<EvaluateThreadResult>(
       HttpMethods.POST,
       Endpoints.EVALUATE_THREAD_ENDPOINT,
       {
-        body: { metricCollection, chatbotRole, overwriteMetrics },
+        body: {
+          evaluatorCollection,
+          metricCollection,
+          chatbotRole,
+          overwriteMetrics,
+        },
         urlParams: { threadId },
       },
     );
@@ -112,29 +155,36 @@ export class EvaluateClient {
   /**
    * Evaluate Trace
    *
-   * Queues an evaluation of a trace against the metrics in `metricCollection`.
-   * The evaluation runs in the background, and its results are stored on the
-   * trace, so fetch the trace to read them once it has finished.
+   * Queues an evaluation of a trace against the evaluators in
+   * `evaluatorCollection`. The evaluation runs in the background, and its
+   * results are stored on the trace, so fetch the trace to read them once it
+   * has finished.
    *
    * @param traceUuid The unique identifier of the trace.
-   * @param metricCollection The name of the metric collection you wish to use
-   *   for evaluation. A single-turn collection scores the trace's input and
+   * @param evaluatorCollection The name of the evaluator collection you wish to
+   *   use for evaluation. A single-turn collection scores the trace's input and
    *   output, and a multi-turn collection scores the conversation inside the
    *   trace.
-   * @param overwriteMetrics Set this to `true` to re-run every metric in the
+   * @param metricCollection Deprecated: use `evaluatorCollection`, which holds
+   *   the same value.
+   * @param overwriteMetrics Set this to `true` to re-run every evaluator in the
    *   collection and replace the results already stored, and omit this field to
-   *   keep those results and only run the metrics that have none yet.
+   *   keep those results and only run the evaluators that have none yet.
    */
   async evaluateTrace(
     traceUuid: string,
-    metricCollection: string,
-    overwriteMetrics?: boolean,
+    options: {
+      evaluatorCollection?: string;
+      metricCollection?: string;
+      overwriteMetrics?: boolean;
+    } = {},
   ): Promise<EvaluateTraceResult> {
+    const { evaluatorCollection, metricCollection, overwriteMetrics } = options;
     return this.api.sendRequest<EvaluateTraceResult>(
       HttpMethods.POST,
       Endpoints.EVALUATE_TRACE_ENDPOINT,
       {
-        body: { metricCollection, overwriteMetrics },
+        body: { evaluatorCollection, metricCollection, overwriteMetrics },
         urlParams: { traceUuid },
       },
     );

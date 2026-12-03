@@ -5,10 +5,10 @@
 
 import { HttpMethods } from "../../api";
 import { Endpoints } from "../../endpoints";
-import { CommitsOperations } from "../commits/operations";
+import { PullRequestsOperations } from "../pull-requests/operations";
 import { CreatePromptVersionResult, Prompt, PromptVersionList } from "../types";
 
-export class VersionsOperations extends CommitsOperations {
+export class VersionsOperations extends PullRequestsOperations {
   /**
    * List Prompt Versions
    *

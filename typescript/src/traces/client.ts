@@ -120,11 +120,13 @@ export class TracesClient {
    * @param customerId This is the unique identifier of the customer the trace
    *   belongs to — the account, tenant or organization your end user belongs
    *   to.
-   * @param metricCollection This is the metric collection you wish to use to
-   *   evaluate the trace.
+   * @param evaluatorCollection This is the evaluator collection you wish to use
+   *   to evaluate the trace.
+   * @param metricCollection Deprecated: use `evaluatorCollection`, which holds
+   *   the same value.
    * @param testRunId This is the unique identifier of the test run to associate
    *   the trace with. When set, the trace becomes one test case in that test
-   *   run and `metricCollection` is required. It cannot be combined with
+   *   run and `evaluatorCollection` is required. It cannot be combined with
    *   `testCaseId`.
    * @param testCaseId The id of an existing test case to attach the trace to,
    *   when the trace was produced while evaluating that test case.
@@ -166,6 +168,7 @@ export class TracesClient {
       user?: UserInput;
       customerId?: string;
       customer?: CustomerInput;
+      evaluatorCollection?: string;
       metricCollection?: string;
       testRunId?: string;
       testCaseId?: string;
@@ -194,6 +197,7 @@ export class TracesClient {
       user,
       customerId,
       customer,
+      evaluatorCollection,
       metricCollection,
       testRunId,
       testCaseId,
@@ -228,6 +232,7 @@ export class TracesClient {
           user,
           customerId,
           customer,
+          evaluatorCollection,
           metricCollection,
           testRunId,
           testCaseId,

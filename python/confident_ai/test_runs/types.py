@@ -8,7 +8,12 @@ from typing import Any, Dict, List, Literal, Optional, Union
 
 from pydantic import Field
 
-from confident_ai.common.types import EvaluationErrorType, ToolCall, Turn
+from confident_ai.common.types import (
+    EvaluationErrorType,
+    TestRunStatus,
+    ToolCall,
+    Turn,
+)
 from confident_ai.types import ConfidentBaseModel
 
 
@@ -26,13 +31,6 @@ class ExpectationVerdictStatus(Enum):
 class TestCaseResultStatus(Enum):
     ACCEPTED = "accepted"
     ALREADY_RECEIVED = "already_received"
-
-
-class TestRunStatus(Enum):
-    IN_PROGRESS = "IN_PROGRESS"
-    COMPLETED = "COMPLETED"
-    ERRORED = "ERRORED"
-    CANCELLED = "CANCELLED"
 
 
 class SummaryOverview(ConfidentBaseModel):
@@ -58,6 +56,10 @@ class AiInsightsSummary(ConfidentBaseModel):
 
 
 class CreateTestRunInput(ConfidentBaseModel):
+    evaluator_collection: Optional[str] = Field(
+        default=None,
+        alias="evaluatorCollection",
+    )
     metric_collection: Optional[str] = Field(
         default=None,
         alias="metricCollection",

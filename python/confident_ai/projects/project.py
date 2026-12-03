@@ -73,7 +73,7 @@ class Project:
         Permanently deletes a project. **This cannot be undone, and it
         cascades** to everything held under it: API keys (including one an SDK
         may be configured with), members and role assignments, invitations,
-        datasets, prompts, metrics, test runs, dashboards, annotation queues,
+        datasets, prompts, evaluators, test runs, dashboards, annotation queues,
         red teaming frameworks, policies, alerts and export schedules. Ingested
         traces and spans stop being reachable. There is no confirmation step, so
         the safe way to retire a project is to deactivate its API keys first.
@@ -87,7 +87,7 @@ class Project:
         Permanently deletes a project. **This cannot be undone, and it
         cascades** to everything held under it: API keys (including one an SDK
         may be configured with), members and role assignments, invitations,
-        datasets, prompts, metrics, test runs, dashboards, annotation queues,
+        datasets, prompts, evaluators, test runs, dashboards, annotation queues,
         red teaming frameworks, policies, alerts and export schedules. Ingested
         traces and spans stop being reachable. There is no confirmation step, so
         the safe way to retire a project is to deactivate its API keys first.

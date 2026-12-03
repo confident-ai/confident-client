@@ -13,12 +13,15 @@ export class MetricsBatchClient {
   /**
    * Batch Create Metrics
    *
-   * Creates several `GEVAL` metrics at once and returns the ones created.
-   * Metrics whose name already exists in the project are skipped. `DAG` metrics
-   * must be created one at a time.
+   * Creates several `GEVAL` metrics at once and returns the ones created. A
+   * metric whose name is already taken by an evaluator in the project, its
+   * organization or the built-in metrics is not created and is listed under
+   * `skipped` with the reason. `DAG` metrics must be created one at a time.
    *
    * @param metrics The metrics to create. Names must be unique within the batch
-   *   for the same `multiTurn`, and `DAG` metrics are not accepted here.
+   *   for the same `multiTurn`, and `DAG` metrics are not accepted here. A
+   *   metric whose name is already taken by an evaluator is not created and is
+   *   listed under `skipped`.
    */
   async create(metrics: MetricInput[]): Promise<MetricList> {
     return this.api.sendRequest<MetricList>(

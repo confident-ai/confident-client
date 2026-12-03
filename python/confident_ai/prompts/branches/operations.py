@@ -3,13 +3,17 @@
 # Do not edit by hand — change the route in confident-cloud
 # and regenerate.
 
+from typing import Optional
+
 from confident_ai.api import Api, HttpMethods
 from confident_ai.endpoints import Endpoints
 from confident_ai.prompts.types import (
     CreatePromptBranchInput,
+    MergePromptBranchInput,
     PromptBranch,
     PromptBranchList,
     PromptBranchRef,
+    PromptCommit,
     UpdatePromptBranchInput,
 )
 
@@ -164,5 +168,57 @@ class BranchesOperations:
             HttpMethods.DELETE,
             Endpoints.PROMPT_BRANCH_ENDPOINT,
             response_schema=PromptBranchRef,
+            path={"promptId": prompt_id, "branchId": branch_id},
+        )
+
+    def merge_branch(
+        self, prompt_id: str, branch_id: str, *, message: Optional[str] = None
+    ) -> PromptCommit:
+        """Merge Prompt Branch
+
+        Merges a branch into `main` by committing the branch's head content on
+        `main`, and returns that merge commit. Pull it with its `hash` to use
+        the merged prompt. Any open pull requests between the branch and `main`
+        are marked as merged. The branch is kept, and the `main` branch cannot
+        be merged into itself.
+
+        Args:
+            prompt_id: The unique id of the prompt.
+            branch_id: The unique id of the branch.
+            message: The message of the merge commit created on `main`. Defaults
+                to `Merged branch '<name>' into main.` when omitted or blank.
+        """
+        return self._api.request(
+            HttpMethods.POST,
+            Endpoints.PROMPT_BRANCH_MERGE_ENDPOINT,
+            response_schema=PromptCommit,
+            request_schema=MergePromptBranchInput,
+            body={"message": message},
+            path={"promptId": prompt_id, "branchId": branch_id},
+        )
+
+    async def a_merge_branch(
+        self, prompt_id: str, branch_id: str, *, message: Optional[str] = None
+    ) -> PromptCommit:
+        """Merge Prompt Branch
+
+        Merges a branch into `main` by committing the branch's head content on
+        `main`, and returns that merge commit. Pull it with its `hash` to use
+        the merged prompt. Any open pull requests between the branch and `main`
+        are marked as merged. The branch is kept, and the `main` branch cannot
+        be merged into itself.
+
+        Args:
+            prompt_id: The unique id of the prompt.
+            branch_id: The unique id of the branch.
+            message: The message of the merge commit created on `main`. Defaults
+                to `Merged branch '<name>' into main.` when omitted or blank.
+        """
+        return await self._api.a_request(
+            HttpMethods.POST,
+            Endpoints.PROMPT_BRANCH_MERGE_ENDPOINT,
+            response_schema=PromptCommit,
+            request_schema=MergePromptBranchInput,
+            body={"message": message},
             path={"promptId": prompt_id, "branchId": branch_id},
         )

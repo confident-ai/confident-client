@@ -6,13 +6,13 @@
 from typing import List, Optional
 
 from confident_ai.api import Api, HttpMethods
+from confident_ai.common.types import MetricSettingInput
 from confident_ai.endpoints import Endpoints
 from confident_ai.metric_collections.types import (
     CreateMetricCollectionInput,
     MetricCollection,
     MetricCollectionList,
     MetricCollectionRef,
-    MetricSettingInput,
     UpdateMetricCollectionInput,
 )
 
@@ -22,10 +22,11 @@ class MetricCollectionsClient:
         self._api = api
 
     def list(self) -> MetricCollectionList:
-        """List Metric Collections
+        """List Evaluator Collections
 
-        Lists all the metric collections in your Confident AI project, each with
-        the metrics inside it.
+        Deprecated: use `GET /v2/evaluator-collections`. Lists all the evaluator
+        collections in your Confident AI project, each with the metrics inside
+        it.
         """
         return self._api.request(
             HttpMethods.GET,
@@ -34,10 +35,11 @@ class MetricCollectionsClient:
         )
 
     async def a_list(self) -> MetricCollectionList:
-        """List Metric Collections
+        """List Evaluator Collections
 
-        Lists all the metric collections in your Confident AI project, each with
-        the metrics inside it.
+        Deprecated: use `GET /v2/evaluator-collections`. Lists all the evaluator
+        collections in your Confident AI project, each with the metrics inside
+        it.
         """
         return await self._api.a_request(
             HttpMethods.GET,
@@ -55,22 +57,23 @@ class MetricCollectionsClient:
         input_transformer_id: Optional[str] = None,
         output_transformer_id: Optional[str] = None
     ) -> MetricCollection:
-        """Create Metric Collection
+        """Create Evaluator Collection
 
-        Creates a metric collection from the `name` and `metricsSettings` you
-        specify and returns it. A metric that does not exist in the project, or
-        does not match `multiTurn`, rejects the whole request.
+        Deprecated: use `POST /v2/evaluator-collections`. Creates an evaluator
+        collection from the `name` and `metricsSettings` you specify and returns
+        it. A metric that does not exist in the project, or does not match
+        `multiTurn`, rejects the whole request.
 
         Args:
-            name: The name of the metric collection, which must be unique within
-                your project.
+            name: The name of the evaluator collection, which must be unique
+                within your project.
             multi_turn: This is `true` if the collection is multi-turn, which
-                contains only multi-turn metrics. It cannot be changed once the
-                collection exists.
+                contains only multi-turn evaluators. It cannot be changed once
+                the collection exists.
             metrics_settings: The metrics in the collection with their settings.
                 Each metric must exist in your project and match `multiTurn`.
             sample_rate: The share of eligible entities the whole collection is
-                run against, between 0 and 1. Applied on top of each metric's
+                run against, between 0 and 1. Applied on top of each evaluator's
                 own `sampleRate`. Defaults to 1 on create; omit it on an update
                 to leave it unchanged.
             input_transformer_id: The id of a transformer that reshapes the
@@ -103,22 +106,23 @@ class MetricCollectionsClient:
         input_transformer_id: Optional[str] = None,
         output_transformer_id: Optional[str] = None
     ) -> MetricCollection:
-        """Create Metric Collection
+        """Create Evaluator Collection
 
-        Creates a metric collection from the `name` and `metricsSettings` you
-        specify and returns it. A metric that does not exist in the project, or
-        does not match `multiTurn`, rejects the whole request.
+        Deprecated: use `POST /v2/evaluator-collections`. Creates an evaluator
+        collection from the `name` and `metricsSettings` you specify and returns
+        it. A metric that does not exist in the project, or does not match
+        `multiTurn`, rejects the whole request.
 
         Args:
-            name: The name of the metric collection, which must be unique within
-                your project.
+            name: The name of the evaluator collection, which must be unique
+                within your project.
             multi_turn: This is `true` if the collection is multi-turn, which
-                contains only multi-turn metrics. It cannot be changed once the
-                collection exists.
+                contains only multi-turn evaluators. It cannot be changed once
+                the collection exists.
             metrics_settings: The metrics in the collection with their settings.
                 Each metric must exist in your project and match `multiTurn`.
             sample_rate: The share of eligible entities the whole collection is
-                run against, between 0 and 1. Applied on top of each metric's
+                run against, between 0 and 1. Applied on top of each evaluator's
                 own `sampleRate`. Defaults to 1 on create; omit it on an update
                 to leave it unchanged.
             input_transformer_id: The id of a transformer that reshapes the
@@ -142,13 +146,14 @@ class MetricCollectionsClient:
         )
 
     def get(self, metric_collection_id: str) -> MetricCollection:
-        """Get Metric Collection
+        """Get Evaluator Collection
 
-        Retrieves a metric collection with every metric inside it and the
+        Deprecated: use `GET /v2/evaluator-collections/{evaluatorCollectionId}`.
+        Retrieves an evaluator collection with every metric inside it and the
         settings configured for each one.
 
         Args:
-            metric_collection_id: The unique id of the metric collection.
+            metric_collection_id: The unique id of the evaluator collection.
         """
         return self._api.request(
             HttpMethods.GET,
@@ -158,13 +163,14 @@ class MetricCollectionsClient:
         )
 
     async def a_get(self, metric_collection_id: str) -> MetricCollection:
-        """Get Metric Collection
+        """Get Evaluator Collection
 
-        Retrieves a metric collection with every metric inside it and the
+        Deprecated: use `GET /v2/evaluator-collections/{evaluatorCollectionId}`.
+        Retrieves an evaluator collection with every metric inside it and the
         settings configured for each one.
 
         Args:
-            metric_collection_id: The unique id of the metric collection.
+            metric_collection_id: The unique id of the evaluator collection.
         """
         return await self._api.a_request(
             HttpMethods.GET,
@@ -183,21 +189,22 @@ class MetricCollectionsClient:
         input_transformer_id: Optional[str] = None,
         output_transformer_id: Optional[str] = None
     ) -> MetricCollection:
-        """Update Metric Collection
+        """Update Evaluator Collection
 
-        Updates a metric collection and returns it. Only the fields you send are
-        changed, and supplying `metricsSettings` replaces the whole list.
+        Deprecated: use `PUT /v2/evaluator-collections/{evaluatorCollectionId}`.
+        Updates an evaluator collection and returns it. Only the fields you send
+        are changed, and supplying `metricsSettings` replaces the whole list.
         `multiTurn` cannot be changed.
 
         Args:
-            metric_collection_id: The unique id of the metric collection.
-            name: The new name of the metric collection, which must be unique
+            metric_collection_id: The unique id of the evaluator collection.
+            name: The new name of the evaluator collection, which must be unique
                 within your project.
             metrics_settings: The settings for every metric in the collection.
                 Supplying this field replaces the entire list, so fetch the
                 collection first and resend each metric it should keep.
             sample_rate: The share of eligible entities the whole collection is
-                run against, between 0 and 1. Applied on top of each metric's
+                run against, between 0 and 1. Applied on top of each evaluator's
                 own `sampleRate`. Defaults to 1 on create; omit it on an update
                 to leave it unchanged.
             input_transformer_id: The id of a transformer that reshapes the
@@ -230,21 +237,22 @@ class MetricCollectionsClient:
         input_transformer_id: Optional[str] = None,
         output_transformer_id: Optional[str] = None
     ) -> MetricCollection:
-        """Update Metric Collection
+        """Update Evaluator Collection
 
-        Updates a metric collection and returns it. Only the fields you send are
-        changed, and supplying `metricsSettings` replaces the whole list.
+        Deprecated: use `PUT /v2/evaluator-collections/{evaluatorCollectionId}`.
+        Updates an evaluator collection and returns it. Only the fields you send
+        are changed, and supplying `metricsSettings` replaces the whole list.
         `multiTurn` cannot be changed.
 
         Args:
-            metric_collection_id: The unique id of the metric collection.
-            name: The new name of the metric collection, which must be unique
+            metric_collection_id: The unique id of the evaluator collection.
+            name: The new name of the evaluator collection, which must be unique
                 within your project.
             metrics_settings: The settings for every metric in the collection.
                 Supplying this field replaces the entire list, so fetch the
                 collection first and resend each metric it should keep.
             sample_rate: The share of eligible entities the whole collection is
-                run against, between 0 and 1. Applied on top of each metric's
+                run against, between 0 and 1. Applied on top of each evaluator's
                 own `sampleRate`. Defaults to 1 on create; omit it on an update
                 to leave it unchanged.
             input_transformer_id: The id of a transformer that reshapes the
@@ -268,14 +276,15 @@ class MetricCollectionsClient:
         )
 
     def delete(self, metric_collection_id: str) -> MetricCollectionRef:
-        """Delete Metric Collection
+        """Delete Evaluator Collection
 
-        Permanently deletes a metric collection. Every evaluation rule that runs
-        this collection is deleted with it, and test runs and scheduled tasks
-        stop pointing at it.
+        Deprecated: use `DELETE /v2/evaluator-
+        collections/{evaluatorCollectionId}`. Permanently deletes an evaluator
+        collection. Every evaluation rule that runs this collection is deleted
+        with it, and test runs and scheduled tasks stop pointing at it.
 
         Args:
-            metric_collection_id: The unique id of the metric collection.
+            metric_collection_id: The unique id of the evaluator collection.
         """
         return self._api.request(
             HttpMethods.DELETE,
@@ -285,14 +294,15 @@ class MetricCollectionsClient:
         )
 
     async def a_delete(self, metric_collection_id: str) -> MetricCollectionRef:
-        """Delete Metric Collection
+        """Delete Evaluator Collection
 
-        Permanently deletes a metric collection. Every evaluation rule that runs
-        this collection is deleted with it, and test runs and scheduled tasks
-        stop pointing at it.
+        Deprecated: use `DELETE /v2/evaluator-
+        collections/{evaluatorCollectionId}`. Permanently deletes an evaluator
+        collection. Every evaluation rule that runs this collection is deleted
+        with it, and test runs and scheduled tasks stop pointing at it.
 
         Args:
-            metric_collection_id: The unique id of the metric collection.
+            metric_collection_id: The unique id of the evaluator collection.
         """
         return await self._api.a_request(
             HttpMethods.DELETE,

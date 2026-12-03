@@ -6,10 +6,12 @@
 from confident_ai.api import Api, HttpMethods
 from confident_ai.endpoints import Endpoints
 from confident_ai.prompts.types import (
-    Prompt,
+    PromptDetail,
     PromptInput,
     PromptList,
+    PromptRef,
     PushPromptResult,
+    UpdatePromptInput,
 )
 
 
@@ -82,34 +84,114 @@ class PromptsOperations:
             media_holders=["$"],
         )
 
-    def get_by_label(self, prompt_id: str, label: str) -> Prompt:
-        """Pull Prompt by Label
+    def get(self, prompt_id: str) -> PromptDetail:
+        """Get Prompt
 
-        Retrieves the prompt version carrying `label`.
+        Retrieves the prompt with the given id: its alias, type and the labels
+        defined on it. To pull its content, use the pull endpoints.
 
         Args:
             prompt_id: The unique id of the prompt.
-            label: The label of the version to pull.
         """
         return self._api.request(
             HttpMethods.GET,
-            Endpoints.PROMPT_LABEL_ENDPOINT,
-            response_schema=Prompt,
-            path={"promptId": prompt_id, "label": label},
+            Endpoints.PROMPT_ENDPOINT,
+            response_schema=PromptDetail,
+            path={"promptId": prompt_id},
         )
 
-    async def a_get_by_label(self, prompt_id: str, label: str) -> Prompt:
-        """Pull Prompt by Label
+    async def a_get(self, prompt_id: str) -> PromptDetail:
+        """Get Prompt
 
-        Retrieves the prompt version carrying `label`.
+        Retrieves the prompt with the given id: its alias, type and the labels
+        defined on it. To pull its content, use the pull endpoints.
 
         Args:
             prompt_id: The unique id of the prompt.
-            label: The label of the version to pull.
         """
         return await self._api.a_request(
             HttpMethods.GET,
-            Endpoints.PROMPT_LABEL_ENDPOINT,
-            response_schema=Prompt,
-            path={"promptId": prompt_id, "label": label},
+            Endpoints.PROMPT_ENDPOINT,
+            response_schema=PromptDetail,
+            path={"promptId": prompt_id},
+        )
+
+    def update(self, prompt_id: str, alias: str) -> PromptDetail:
+        """Update Prompt
+
+        Renames the prompt by changing its `alias`, which must be unique within
+        your project, and returns the updated prompt. The prompt keeps its id,
+        commits, versions and labels, but pulls by the previous alias stop
+        resolving.
+
+        Args:
+            prompt_id: The unique id of the prompt.
+            alias: The new alias of the prompt, unique within your project.
+                Pulls by the previous alias stop resolving once the prompt is
+                renamed.
+        """
+        return self._api.request(
+            HttpMethods.PUT,
+            Endpoints.PROMPT_ENDPOINT,
+            response_schema=PromptDetail,
+            request_schema=UpdatePromptInput,
+            body={"alias": alias},
+            path={"promptId": prompt_id},
+        )
+
+    async def a_update(self, prompt_id: str, alias: str) -> PromptDetail:
+        """Update Prompt
+
+        Renames the prompt by changing its `alias`, which must be unique within
+        your project, and returns the updated prompt. The prompt keeps its id,
+        commits, versions and labels, but pulls by the previous alias stop
+        resolving.
+
+        Args:
+            prompt_id: The unique id of the prompt.
+            alias: The new alias of the prompt, unique within your project.
+                Pulls by the previous alias stop resolving once the prompt is
+                renamed.
+        """
+        return await self._api.a_request(
+            HttpMethods.PUT,
+            Endpoints.PROMPT_ENDPOINT,
+            response_schema=PromptDetail,
+            request_schema=UpdatePromptInput,
+            body={"alias": alias},
+            path={"promptId": prompt_id},
+        )
+
+    def delete(self, prompt_id: str) -> PromptRef:
+        """Delete Prompt
+
+        Permanently deletes the prompt with all of its commits, branches,
+        versions and labels. This cannot be undone. A prompt referenced by an AI
+        connection cannot be deleted.
+
+        Args:
+            prompt_id: The unique id of the prompt.
+        """
+        return self._api.request(
+            HttpMethods.DELETE,
+            Endpoints.PROMPT_ENDPOINT,
+            response_schema=PromptRef,
+            path={"promptId": prompt_id},
+        )
+
+    async def a_delete(self, prompt_id: str) -> PromptRef:
+        """Delete Prompt
+
+        Permanently deletes the prompt with all of its commits, branches,
+        versions and labels. This cannot be undone. A prompt referenced by an AI
+        connection cannot be deleted.
+
+        Args:
+            prompt_id: The unique id of the prompt.
+        """
+        return await self._api.a_request(
+            HttpMethods.DELETE,
+            Endpoints.PROMPT_ENDPOINT,
+            response_schema=PromptRef,
+            path={"promptId": prompt_id},
         )

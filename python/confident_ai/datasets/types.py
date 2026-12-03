@@ -314,6 +314,14 @@ class QueueDatasetGoldensInput(ConfidentBaseModel):
 
 
 class RunDatasetEvaluationInput(ConfidentBaseModel):
+    evaluator_collection: Optional[str] = Field(
+        default=None,
+        alias="evaluatorCollection",
+    )
+    trace_evaluator_collection: Optional[str] = Field(
+        default=None,
+        alias="traceEvaluatorCollection",
+    )
     metric_collection: Optional[str] = Field(
         default=None,
         alias="metricCollection",

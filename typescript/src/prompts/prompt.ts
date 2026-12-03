@@ -150,7 +150,8 @@ export class Prompt {
    *
    * @param commit The hash of the commit to pull. Defaults to `latest`.
    * @param version The version number of the prompt to pull.
-   * @param label The label of the version to pull.
+   * @param label A label of the prompt, such as `production`. A label is unique
+   *   within the prompt and points at one version at a time.
    * @param branch The name of the branch to read from. Defaults to `main` when
    *   omitted. Only valid with `commit`.
    */

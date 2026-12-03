@@ -6,7 +6,12 @@
 import { HttpMethods } from "../../api";
 import { Endpoints } from "../../endpoints";
 import { PromptsOperations } from "../operations";
-import { PromptBranch, PromptBranchList, PromptBranchRef } from "../types";
+import {
+  PromptBranch,
+  PromptBranchList,
+  PromptBranchRef,
+  PromptCommit,
+} from "../types";
 
 export class BranchesOperations extends PromptsOperations {
   /**
@@ -80,6 +85,32 @@ export class BranchesOperations extends PromptsOperations {
       HttpMethods.DELETE,
       Endpoints.PROMPT_BRANCH_ENDPOINT,
       { urlParams: { promptId, branchId } },
+    );
+  }
+
+  /**
+   * Merge Prompt Branch
+   *
+   * Merges a branch into `main` by committing the branch's head content on
+   * `main`, and returns that merge commit. Pull it with its `hash` to use the
+   * merged prompt. Any open pull requests between the branch and `main` are
+   * marked as merged. The branch is kept, and the `main` branch cannot be
+   * merged into itself.
+   *
+   * @param promptId The unique id of the prompt.
+   * @param branchId The unique id of the branch.
+   * @param message The message of the merge commit created on `main`. Defaults
+   *   to `Merged branch '<name>' into main.` when omitted or blank.
+   */
+  async mergeBranch(
+    promptId: string,
+    branchId: string,
+    message?: string,
+  ): Promise<PromptCommit> {
+    return this.api.sendRequest<PromptCommit>(
+      HttpMethods.POST,
+      Endpoints.PROMPT_BRANCH_MERGE_ENDPOINT,
+      { body: { message }, urlParams: { promptId, branchId } },
     );
   }
 }

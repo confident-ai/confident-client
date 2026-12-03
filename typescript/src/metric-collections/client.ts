@@ -5,21 +5,21 @@
 
 import { Api, HttpMethods } from "../api";
 import { Endpoints } from "../endpoints";
+import { MetricSettingInput } from "../common/types";
 import {
   MetricCollection,
   MetricCollectionList,
   MetricCollectionRef,
-  MetricSettingInput,
 } from "./types";
 
 export class MetricCollectionsClient {
   constructor(protected readonly api: Api) {}
 
   /**
-   * List Metric Collections
+   * List Evaluator Collections
    *
-   * Lists all the metric collections in your Confident AI project, each with
-   * the metrics inside it.
+   * Deprecated: use `GET /v2/evaluator-collections`. Lists all the evaluator
+   * collections in your Confident AI project, each with the metrics inside it.
    */
   async list(): Promise<MetricCollectionList> {
     return this.api.sendRequest<MetricCollectionList>(
@@ -29,21 +29,22 @@ export class MetricCollectionsClient {
   }
 
   /**
-   * Create Metric Collection
+   * Create Evaluator Collection
    *
-   * Creates a metric collection from the `name` and `metricsSettings` you
-   * specify and returns it. A metric that does not exist in the project, or
-   * does not match `multiTurn`, rejects the whole request.
+   * Deprecated: use `POST /v2/evaluator-collections`. Creates an evaluator
+   * collection from the `name` and `metricsSettings` you specify and returns
+   * it. A metric that does not exist in the project, or does not match
+   * `multiTurn`, rejects the whole request.
    *
-   * @param name The name of the metric collection, which must be unique within
-   *   your project.
+   * @param name The name of the evaluator collection, which must be unique
+   *   within your project.
    * @param multiTurn This is `true` if the collection is multi-turn, which
-   *   contains only multi-turn metrics. It cannot be changed once the
+   *   contains only multi-turn evaluators. It cannot be changed once the
    *   collection exists.
    * @param metricsSettings The metrics in the collection with their settings.
    *   Each metric must exist in your project and match `multiTurn`.
    * @param sampleRate The share of eligible entities the whole collection is
-   *   run against, between 0 and 1. Applied on top of each metric's own
+   *   run against, between 0 and 1. Applied on top of each evaluator's own
    *   `sampleRate`. Defaults to 1 on create; omit it on an update to leave it
    *   unchanged.
    * @param inputTransformerId The id of a transformer that reshapes the payload
@@ -85,12 +86,13 @@ export class MetricCollectionsClient {
   }
 
   /**
-   * Get Metric Collection
+   * Get Evaluator Collection
    *
-   * Retrieves a metric collection with every metric inside it and the settings
-   * configured for each one.
+   * Deprecated: use `GET /v2/evaluator-collections/{evaluatorCollectionId}`.
+   * Retrieves an evaluator collection with every metric inside it and the
+   * settings configured for each one.
    *
-   * @param metricCollectionId The unique id of the metric collection.
+   * @param metricCollectionId The unique id of the evaluator collection.
    */
   async get(metricCollectionId: string): Promise<MetricCollection> {
     return this.api.sendRequest<MetricCollection>(
@@ -101,20 +103,21 @@ export class MetricCollectionsClient {
   }
 
   /**
-   * Update Metric Collection
+   * Update Evaluator Collection
    *
-   * Updates a metric collection and returns it. Only the fields you send are
-   * changed, and supplying `metricsSettings` replaces the whole list.
+   * Deprecated: use `PUT /v2/evaluator-collections/{evaluatorCollectionId}`.
+   * Updates an evaluator collection and returns it. Only the fields you send
+   * are changed, and supplying `metricsSettings` replaces the whole list.
    * `multiTurn` cannot be changed.
    *
-   * @param metricCollectionId The unique id of the metric collection.
-   * @param name The new name of the metric collection, which must be unique
+   * @param metricCollectionId The unique id of the evaluator collection.
+   * @param name The new name of the evaluator collection, which must be unique
    *   within your project.
    * @param metricsSettings The settings for every metric in the collection.
    *   Supplying this field replaces the entire list, so fetch the collection
    *   first and resend each metric it should keep.
    * @param sampleRate The share of eligible entities the whole collection is
-   *   run against, between 0 and 1. Applied on top of each metric's own
+   *   run against, between 0 and 1. Applied on top of each evaluator's own
    *   `sampleRate`. Defaults to 1 on create; omit it on an update to leave it
    *   unchanged.
    * @param inputTransformerId The id of a transformer that reshapes the payload
@@ -156,13 +159,14 @@ export class MetricCollectionsClient {
   }
 
   /**
-   * Delete Metric Collection
+   * Delete Evaluator Collection
    *
-   * Permanently deletes a metric collection. Every evaluation rule that runs
-   * this collection is deleted with it, and test runs and scheduled tasks stop
-   * pointing at it.
+   * Deprecated: use `DELETE /v2/evaluator-collections/{evaluatorCollectionId}`.
+   * Permanently deletes an evaluator collection. Every evaluation rule that
+   * runs this collection is deleted with it, and test runs and scheduled tasks
+   * stop pointing at it.
    *
-   * @param metricCollectionId The unique id of the metric collection.
+   * @param metricCollectionId The unique id of the evaluator collection.
    */
   async delete(metricCollectionId: string): Promise<MetricCollectionRef> {
     return this.api.sendRequest<MetricCollectionRef>(
