@@ -11,6 +11,7 @@ from pydantic import Field
 from confident_ai.common.types import (
     Classification,
     EvaluationErrorType,
+    SpanLevel,
     ToolCall,
     TraceSpanStatus,
 )
@@ -58,6 +59,10 @@ class AgentSpanInput(ConfidentBaseModel):
     end_time: str = Field(alias="endTime")
     parent_uuid: Optional[str] = Field(default=None, alias="parentUuid")
     metadata: Optional[Dict[str, Any]] = None
+    evaluator_collection: Optional[str] = Field(
+        default=None,
+        alias="evaluatorCollection",
+    )
     metric_collection: Optional[str] = Field(
         default=None,
         alias="metricCollection",
@@ -77,6 +82,7 @@ class AgentSpanInput(ConfidentBaseModel):
         alias="expectedTools",
     )
     integration: Optional[str] = None
+    level: Optional[SpanLevel] = None
     metrics_data: Optional[List[MetricDataInput]] = Field(
         default=None,
         alias="metricsData",
@@ -97,6 +103,10 @@ class BaseSpanInput(ConfidentBaseModel):
     end_time: str = Field(alias="endTime")
     parent_uuid: Optional[str] = Field(default=None, alias="parentUuid")
     metadata: Optional[Dict[str, Any]] = None
+    evaluator_collection: Optional[str] = Field(
+        default=None,
+        alias="evaluatorCollection",
+    )
     metric_collection: Optional[str] = Field(
         default=None,
         alias="metricCollection",
@@ -116,6 +126,7 @@ class BaseSpanInput(ConfidentBaseModel):
         alias="expectedTools",
     )
     integration: Optional[str] = None
+    level: Optional[SpanLevel] = None
     metrics_data: Optional[List[MetricDataInput]] = Field(
         default=None,
         alias="metricsData",
@@ -150,6 +161,10 @@ class LlmSpanInput(ConfidentBaseModel):
     end_time: str = Field(alias="endTime")
     parent_uuid: Optional[str] = Field(default=None, alias="parentUuid")
     metadata: Optional[Dict[str, Any]] = None
+    evaluator_collection: Optional[str] = Field(
+        default=None,
+        alias="evaluatorCollection",
+    )
     metric_collection: Optional[str] = Field(
         default=None,
         alias="metricCollection",
@@ -169,6 +184,7 @@ class LlmSpanInput(ConfidentBaseModel):
         alias="expectedTools",
     )
     integration: Optional[str] = None
+    level: Optional[SpanLevel] = None
     metrics_data: Optional[List[MetricDataInput]] = Field(
         default=None,
         alias="metricsData",
@@ -247,6 +263,10 @@ class RetrieverSpanInput(ConfidentBaseModel):
     end_time: str = Field(alias="endTime")
     parent_uuid: Optional[str] = Field(default=None, alias="parentUuid")
     metadata: Optional[Dict[str, Any]] = None
+    evaluator_collection: Optional[str] = Field(
+        default=None,
+        alias="evaluatorCollection",
+    )
     metric_collection: Optional[str] = Field(
         default=None,
         alias="metricCollection",
@@ -266,6 +286,7 @@ class RetrieverSpanInput(ConfidentBaseModel):
         alias="expectedTools",
     )
     integration: Optional[str] = None
+    level: Optional[SpanLevel] = None
     metrics_data: Optional[List[MetricDataInput]] = Field(
         default=None,
         alias="metricsData",
@@ -287,6 +308,10 @@ class ToolSpanInput(ConfidentBaseModel):
     end_time: str = Field(alias="endTime")
     parent_uuid: Optional[str] = Field(default=None, alias="parentUuid")
     metadata: Optional[Dict[str, Any]] = None
+    evaluator_collection: Optional[str] = Field(
+        default=None,
+        alias="evaluatorCollection",
+    )
     metric_collection: Optional[str] = Field(
         default=None,
         alias="metricCollection",
@@ -306,6 +331,7 @@ class ToolSpanInput(ConfidentBaseModel):
         alias="expectedTools",
     )
     integration: Optional[str] = None
+    level: Optional[SpanLevel] = None
     metrics_data: Optional[List[MetricDataInput]] = Field(
         default=None,
         alias="metricsData",
@@ -345,6 +371,10 @@ class CreateTraceInput(ConfidentBaseModel):
     user: Optional[UserInput] = None
     customer_id: Optional[str] = Field(default=None, alias="customerId")
     customer: Optional[CustomerInput] = None
+    evaluator_collection: Optional[str] = Field(
+        default=None,
+        alias="evaluatorCollection",
+    )
     metric_collection: Optional[str] = Field(
         default=None,
         alias="metricCollection",

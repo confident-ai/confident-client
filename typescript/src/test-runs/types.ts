@@ -3,7 +3,12 @@
 // Do not edit by hand — change the route in confident-cloud
 // and regenerate.
 
-import { EvaluationErrorType, ToolCall, Turn } from "../common/types";
+import {
+  EvaluationErrorType,
+  TestRunStatus,
+  ToolCall,
+  Turn,
+} from "../common/types";
 
 export enum ExpectationKind {
   MUST = "MUST",
@@ -19,13 +24,6 @@ export enum ExpectationVerdictStatus {
 export enum TestCaseResultStatus {
   ACCEPTED = "accepted",
   ALREADY_RECEIVED = "already_received",
-}
-
-export enum TestRunStatus {
-  IN_PROGRESS = "IN_PROGRESS",
-  COMPLETED = "COMPLETED",
-  ERRORED = "ERRORED",
-  CANCELLED = "CANCELLED",
 }
 
 export interface SummaryOverview {
@@ -51,6 +49,7 @@ export interface AiInsightsSummary {
 }
 
 export interface CreateTestRunInput {
+  evaluatorCollection?: string;
   metricCollection?: string;
   identifier?: string;
 }

@@ -3,32 +3,7 @@
 // Do not edit by hand — change the route in confident-cloud
 // and regenerate.
 
-import { ModelProvider } from "../common/types";
-
-export enum EvalMode {
-  LLM = "LLM",
-  HYBRID = "HYBRID",
-  DECISION = "DECISION",
-}
-
-export interface MetricRefInput {
-  name: string;
-}
-
-export interface MetricSettingInput {
-  metric: MetricRefInput;
-  activated?: boolean;
-  threshold?: number;
-  includeReason?: boolean;
-  strictMode?: boolean;
-  sampleRate?: number;
-  evaluationModelProvider?: ModelProvider | null;
-  evaluationModelName?: string | null;
-  evaluationModelCredentialId?: string | null;
-  decisionModelProvider?: ModelProvider | null;
-  decisionModelName?: string | null;
-  evalMode?: EvalMode | null;
-}
+import { MetricSetting, MetricSettingInput } from "../common/types";
 
 export interface CreateMetricCollectionInput {
   name: string;
@@ -37,26 +12,6 @@ export interface CreateMetricCollectionInput {
   sampleRate?: number;
   inputTransformerId?: string | null;
   outputTransformerId?: string | null;
-}
-
-export interface MetricSummary {
-  id: string;
-  name: string;
-}
-
-export interface MetricSetting {
-  metric: MetricSummary;
-  activated: boolean;
-  threshold: number;
-  includeReason: boolean;
-  strictMode: boolean;
-  sampleRate: number;
-  evaluationModelProvider: ModelProvider | null;
-  evaluationModelName: string | null;
-  evaluationModelCredentialId: string | null;
-  decisionModelProvider: ModelProvider | null;
-  decisionModelName: string | null;
-  evalMode: EvalMode | null;
 }
 
 export interface MetricCollection {

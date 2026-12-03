@@ -12,10 +12,25 @@ from confident_ai.common.types import (
     MLLMImageInput,
     ModelProvider,
     PromptType,
+    TestRunStatus,
     Tool,
     ToolMode,
+    UserReference,
 )
 from confident_ai.types import ConfidentBaseModel
+
+
+class PRStatus(Enum):
+    OPEN = "OPEN"
+    MERGED = "MERGED"
+    CLOSED = "CLOSED"
+
+
+class PromptActionTrigger(Enum):
+    COMMIT = "COMMIT"
+    VERSION = "VERSION"
+    MERGE = "MERGE"
+    PULL_REQUEST = "PULL_REQUEST"
 
 
 class PromptInterpolationType(Enum):
@@ -30,6 +45,12 @@ class PromptOutputType(Enum):
     TEXT = "TEXT"
     JSON = "JSON"
     SCHEMA = "SCHEMA"
+
+
+class PromptTestRunSource(Enum):
+    AUTOMATED = "automated"
+    EXPERIMENT = "experiment"
+    API = "api"
 
 
 class ReasoningEffort(Enum):
@@ -56,6 +77,33 @@ class CreatePromptVersionInput(ConfidentBaseModel):
 class CreatePromptVersionResult(ConfidentBaseModel):
     version: str
     hash: str
+
+
+class EvalTask(ConfidentBaseModel):
+    id: str
+    name: str
+    dataset_id: Optional[str] = Field(alias="datasetId")
+    evaluator_collection_id: Optional[str] = Field(
+        alias="evaluatorCollectionId",
+    )
+    variable_mapping: Optional[Dict[str, str]] = Field(alias="variableMapping")
+
+
+class EvalTaskInput(ConfidentBaseModel):
+    name: str
+    dataset_id: Optional[str] = Field(default=None, alias="datasetId")
+    evaluator_collection_id: Optional[str] = Field(
+        default=None,
+        alias="evaluatorCollectionId",
+    )
+    variable_mapping: Optional[Dict[str, str]] = Field(
+        default=None,
+        alias="variableMapping",
+    )
+
+
+class MergePromptBranchInput(ConfidentBaseModel):
+    message: Optional[str] = None
 
 
 class PromptMessageToolCallFunction(ConfidentBaseModel):
@@ -162,6 +210,30 @@ class MessagesPromptInput(ConfidentBaseModel):
     )
 
 
+class PromptAction(ConfidentBaseModel):
+    id: str
+    prompt_id: str = Field(alias="promptId")
+    enabled: bool
+    trigger: List[PromptActionTrigger]
+    eval_task: EvalTask = Field(alias="evalTask")
+    created_at: str = Field(alias="createdAt")
+    updated_at: str = Field(alias="updatedAt")
+
+
+class PromptActionInput(ConfidentBaseModel):
+    trigger: List[PromptActionTrigger]
+    eval_task: EvalTaskInput = Field(alias="evalTask")
+    enabled: Optional[bool] = None
+
+
+class PromptActionList(ConfidentBaseModel):
+    prompt_actions: List[PromptAction] = Field(alias="promptActions")
+
+
+class PromptActionRef(ConfidentBaseModel):
+    id: str
+
+
 class PromptBranch(ConfidentBaseModel):
     id: str
     name: str
@@ -185,6 +257,47 @@ class PromptCommitList(ConfidentBaseModel):
     commits: List[PromptCommit]
 
 
+class PromptCommitTestRunSummary(ConfidentBaseModel):
+    id: str
+    created_at: str = Field(alias="createdAt")
+    identifier: Optional[str]
+    status: TestRunStatus
+    source: PromptTestRunSource
+    tests_passed: int = Field(alias="testsPassed")
+    tests_failed: int = Field(alias="testsFailed")
+    total_tests: int = Field(alias="totalTests")
+    run_duration: float = Field(alias="runDuration")
+    evaluation_cost: Optional[float] = Field(alias="evaluationCost")
+    dataset_alias: Optional[str] = Field(alias="datasetAlias")
+    evaluator_collection_name: Optional[str] = Field(
+        alias="evaluatorCollectionName",
+    )
+    action_name: Optional[str] = Field(alias="actionName")
+
+
+class PromptCommitTestRunList(ConfidentBaseModel):
+    test_runs: List[PromptCommitTestRunSummary] = Field(alias="testRuns")
+    total_test_runs: int = Field(alias="totalTestRuns")
+    page: int
+    page_size: int = Field(alias="pageSize")
+
+
+class PromptDetail(ConfidentBaseModel):
+    id: str
+    alias: str
+    type: PromptType
+    labels: List[str]
+
+
+class PromptLabel(ConfidentBaseModel):
+    label: str
+    version: str
+
+
+class PromptLabelList(ConfidentBaseModel):
+    labels: List[PromptLabel]
+
+
 class PromptSummary(ConfidentBaseModel):
     id: str
     alias: str
@@ -193,6 +306,60 @@ class PromptSummary(ConfidentBaseModel):
 
 class PromptList(ConfidentBaseModel):
     prompts: List[PromptSummary]
+
+
+class PromptPullRequest(ConfidentBaseModel):
+    id: str
+    title: str
+    status: PRStatus
+    source_branch_id: str = Field(alias="sourceBranchId")
+    target_branch_id: str = Field(alias="targetBranchId")
+    created_by: UserReference = Field(alias="createdBy")
+    created_at: str = Field(alias="createdAt")
+    merged_at: Optional[str] = Field(alias="mergedAt")
+    description: Optional[str]
+    merged_by: Optional[UserReference] = Field(alias="mergedBy")
+    merge_commit: Optional[PromptCommit] = Field(alias="mergeCommit")
+    updated_at: str = Field(alias="updatedAt")
+
+
+class PromptPullRequestInput(ConfidentBaseModel):
+    title: str
+    description: Optional[str] = None
+    source_branch_id: Optional[str] = Field(
+        default=None,
+        alias="sourceBranchId",
+    )
+    target_branch_id: Optional[str] = Field(
+        default=None,
+        alias="targetBranchId",
+    )
+
+
+class PromptPullRequestSummary(ConfidentBaseModel):
+    id: str
+    title: str
+    status: PRStatus
+    source_branch_id: str = Field(alias="sourceBranchId")
+    target_branch_id: str = Field(alias="targetBranchId")
+    created_by: UserReference = Field(alias="createdBy")
+    created_at: str = Field(alias="createdAt")
+    merged_at: Optional[str] = Field(alias="mergedAt")
+
+
+class PromptPullRequestList(ConfidentBaseModel):
+    pull_requests: List[PromptPullRequestSummary] = Field(alias="pullRequests")
+    total_pull_requests: int = Field(alias="totalPullRequests")
+    page: int
+    page_size: int = Field(alias="pageSize")
+
+
+class PromptPullRequestRef(ConfidentBaseModel):
+    id: str
+
+
+class PromptRef(ConfidentBaseModel):
+    id: str
 
 
 class PromptVersion(ConfidentBaseModel):
@@ -208,6 +375,10 @@ class PromptVersionList(ConfidentBaseModel):
 class PushPromptResult(ConfidentBaseModel):
     prompt_id: str = Field(alias="promptId")
     hash: str
+
+
+class SetPromptLabelInput(ConfidentBaseModel):
+    version: str
 
 
 class TextPrompt(ConfidentBaseModel):
@@ -261,8 +432,22 @@ class TextPromptInput(ConfidentBaseModel):
     )
 
 
+class UpdatePromptActionInput(ConfidentBaseModel):
+    trigger: Optional[List[PromptActionTrigger]] = None
+    eval_task: Optional[EvalTaskInput] = Field(default=None, alias="evalTask")
+    enabled: Optional[bool] = None
+
+
 class UpdatePromptBranchInput(ConfidentBaseModel):
     name: str
+
+
+class UpdatePromptCommitInput(ConfidentBaseModel):
+    message: str
+
+
+class UpdatePromptInput(ConfidentBaseModel):
+    alias: str
 
 
 Prompt = Union[TextPrompt, MessagesPrompt]

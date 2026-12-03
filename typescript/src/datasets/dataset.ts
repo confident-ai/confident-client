@@ -74,18 +74,22 @@ export class Dataset {
   /**
    * Run Dataset Evaluation
    *
-   * Starts an evaluation of the dataset's finalized goldens against a metric
-   * collection and returns the test run it is evaluated in. It runs
+   * Starts an evaluation of the dataset's finalized goldens against an
+   * evaluator collection and returns the test run it is evaluated in. It runs
    * asynchronously, so this returns as soon as the run is created. By default
    * the goldens' stored actual outputs are evaluated; supply `aiConnectionId`
    * or `promptAlias`, never both, to generate them first.
    *
-   * @param metricCollection The name of the metric collection to evaluate
-   *   against. Names come from the list metric collections endpoint. Required
-   *   unless `traceMetricCollection` is set.
-   * @param traceMetricCollection The name of a single-turn metric collection to
-   *   score each test case's linked trace with, for runs that call a traced
-   *   voice connection.
+   * @param evaluatorCollection The name of the evaluator collection to evaluate
+   *   against. Names come from the list evaluator collections endpoint.
+   *   Required unless `traceEvaluatorCollection` is set.
+   * @param traceEvaluatorCollection The name of a single-turn evaluator
+   *   collection to score each test case's linked trace with, for runs that
+   *   call a traced voice connection.
+   * @param metricCollection Deprecated: use `evaluatorCollection`, which holds
+   *   the same value.
+   * @param traceMetricCollection Deprecated: use `traceEvaluatorCollection`,
+   *   which holds the same value.
    * @param identifier A label for the resulting test run, used to recognise it
    *   in the test runs list.
    * @param version The dataset version to evaluate. Omit this field to evaluate
@@ -126,6 +130,8 @@ export class Dataset {
    */
   async runEvaluation(
     options: {
+      evaluatorCollection?: string;
+      traceEvaluatorCollection?: string;
       metricCollection?: string;
       traceMetricCollection?: string;
       identifier?: string;

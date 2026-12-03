@@ -212,6 +212,8 @@ export interface QueueDatasetGoldensInput {
 }
 
 export interface RunDatasetEvaluationInput {
+  evaluatorCollection?: string;
+  traceEvaluatorCollection?: string;
   metricCollection?: string;
   traceMetricCollection?: string;
   identifier?: string;

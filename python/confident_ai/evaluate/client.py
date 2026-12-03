@@ -27,24 +27,27 @@ class EvaluateClient:
 
     def run_evals(
         self,
-        metric_collection: str,
         test_cases: List[TestCaseInput],
         *,
+        evaluator_collection: Optional[str] = None,
+        metric_collection: Optional[str] = None,
         hyperparameters: Optional[Dict[str, HyperparameterValueInput]] = None,
         identifier: Optional[str] = None
     ) -> EvaluateResult:
         """Run Evals
 
-        Runs the metrics in `metricCollection` against your test cases and
+        Runs the evaluators in `evaluatorCollection` against your test cases and
         returns the test run id they were evaluated in. Send either single-turn
         test cases or multi-turn test cases, not both.
 
         Args:
-            metric_collection: The name of the metric collection you wish to use
-                for evaluation.
             test_cases: This is the list of test cases to evaluate. Every test
                 case in one request must be of the same kind — all single-turn,
                 or all multi-turn.
+            evaluator_collection: The name of the evaluator collection you wish
+                to use for evaluation.
+            metric_collection: Deprecated: use `evaluatorCollection`, which
+                holds the same value.
             hyperparameters: This is any hyperparameters like model or prompt
                 you wish to associate with the test run.
             identifier: A unique identifier for the test run.
@@ -55,8 +58,9 @@ class EvaluateClient:
             response_schema=EvaluateResult,
             request_schema=EvaluateInput,
             body={
-                "metricCollection": metric_collection,
                 "testCases": test_cases,
+                "evaluatorCollection": evaluator_collection,
+                "metricCollection": metric_collection,
                 "hyperparameters": hyperparameters,
                 "identifier": identifier,
             },
@@ -65,24 +69,27 @@ class EvaluateClient:
 
     async def a_run_evals(
         self,
-        metric_collection: str,
         test_cases: List[TestCaseInput],
         *,
+        evaluator_collection: Optional[str] = None,
+        metric_collection: Optional[str] = None,
         hyperparameters: Optional[Dict[str, HyperparameterValueInput]] = None,
         identifier: Optional[str] = None
     ) -> EvaluateResult:
         """Run Evals
 
-        Runs the metrics in `metricCollection` against your test cases and
+        Runs the evaluators in `evaluatorCollection` against your test cases and
         returns the test run id they were evaluated in. Send either single-turn
         test cases or multi-turn test cases, not both.
 
         Args:
-            metric_collection: The name of the metric collection you wish to use
-                for evaluation.
             test_cases: This is the list of test cases to evaluate. Every test
                 case in one request must be of the same kind — all single-turn,
                 or all multi-turn.
+            evaluator_collection: The name of the evaluator collection you wish
+                to use for evaluation.
+            metric_collection: Deprecated: use `evaluatorCollection`, which
+                holds the same value.
             hyperparameters: This is any hyperparameters like model or prompt
                 you wish to associate with the test run.
             identifier: A unique identifier for the test run.
@@ -93,8 +100,9 @@ class EvaluateClient:
             response_schema=EvaluateResult,
             request_schema=EvaluateInput,
             body={
-                "metricCollection": metric_collection,
                 "testCases": test_cases,
+                "evaluatorCollection": evaluator_collection,
+                "metricCollection": metric_collection,
                 "hyperparameters": hyperparameters,
                 "identifier": identifier,
             },
@@ -104,25 +112,28 @@ class EvaluateClient:
     def evaluate_span(
         self,
         span_uuid: str,
-        metric_collection: str,
         *,
+        evaluator_collection: Optional[str] = None,
+        metric_collection: Optional[str] = None,
         overwrite_metrics: Optional[bool] = None
     ) -> EvaluateSpanResult:
         """Evaluate Span
 
-        Queues an evaluation of a span against the metrics in
-        `metricCollection`. The evaluation runs in the background, and its
+        Queues an evaluation of a span against the evaluators in
+        `evaluatorCollection`. The evaluation runs in the background, and its
         results are stored on the span, so fetch the span to read them once it
         has finished.
 
         Args:
             span_uuid: The unique identifier of the span.
-            metric_collection: The name of the single-turn metric collection you
-                wish to use for evaluation.
-            overwrite_metrics: Set this to `true` to re-run every metric in the
-                collection and replace the results already stored, and omit this
-                field to keep those results and only run the metrics that have
-                none yet.
+            evaluator_collection: The name of the single-turn evaluator
+                collection you wish to use for evaluation.
+            metric_collection: Deprecated: use `evaluatorCollection`, which
+                holds the same value.
+            overwrite_metrics: Set this to `true` to re-run every evaluator in
+                the collection and replace the results already stored, and omit
+                this field to keep those results and only run the evaluators
+                that have none yet.
         """
         return self._api.request(
             HttpMethods.POST,
@@ -130,6 +141,7 @@ class EvaluateClient:
             response_schema=EvaluateSpanResult,
             request_schema=EvaluateSpanInput,
             body={
+                "evaluatorCollection": evaluator_collection,
                 "metricCollection": metric_collection,
                 "overwriteMetrics": overwrite_metrics,
             },
@@ -139,25 +151,28 @@ class EvaluateClient:
     async def a_evaluate_span(
         self,
         span_uuid: str,
-        metric_collection: str,
         *,
+        evaluator_collection: Optional[str] = None,
+        metric_collection: Optional[str] = None,
         overwrite_metrics: Optional[bool] = None
     ) -> EvaluateSpanResult:
         """Evaluate Span
 
-        Queues an evaluation of a span against the metrics in
-        `metricCollection`. The evaluation runs in the background, and its
+        Queues an evaluation of a span against the evaluators in
+        `evaluatorCollection`. The evaluation runs in the background, and its
         results are stored on the span, so fetch the span to read them once it
         has finished.
 
         Args:
             span_uuid: The unique identifier of the span.
-            metric_collection: The name of the single-turn metric collection you
-                wish to use for evaluation.
-            overwrite_metrics: Set this to `true` to re-run every metric in the
-                collection and replace the results already stored, and omit this
-                field to keep those results and only run the metrics that have
-                none yet.
+            evaluator_collection: The name of the single-turn evaluator
+                collection you wish to use for evaluation.
+            metric_collection: Deprecated: use `evaluatorCollection`, which
+                holds the same value.
+            overwrite_metrics: Set this to `true` to re-run every evaluator in
+                the collection and replace the results already stored, and omit
+                this field to keep those results and only run the evaluators
+                that have none yet.
         """
         return await self._api.a_request(
             HttpMethods.POST,
@@ -165,6 +180,7 @@ class EvaluateClient:
             response_schema=EvaluateSpanResult,
             request_schema=EvaluateSpanInput,
             body={
+                "evaluatorCollection": evaluator_collection,
                 "metricCollection": metric_collection,
                 "overwriteMetrics": overwrite_metrics,
             },
@@ -174,30 +190,33 @@ class EvaluateClient:
     def evaluate_thread(
         self,
         thread_id: str,
-        metric_collection: str,
         *,
+        evaluator_collection: Optional[str] = None,
+        metric_collection: Optional[str] = None,
         chatbot_role: Optional[str] = None,
         overwrite_metrics: Optional[bool] = None
     ) -> EvaluateThreadResult:
         """Evaluate Thread
 
-        Queues an evaluation of a thread against the multi-turn metrics in
-        `metricCollection`. The evaluation runs in the background, and its
+        Queues an evaluation of a thread against the multi-turn evaluators in
+        `evaluatorCollection`. The evaluation runs in the background, and its
         results are stored on the thread, so fetch the thread to read them once
         it has finished.
 
         Args:
             thread_id: The id of the thread, as you supplied it when creating
                 its traces.
-            metric_collection: The name of the multi-turn metric collection you
-                wish to use for evaluation.
+            evaluator_collection: The name of the multi-turn evaluator
+                collection you wish to use for evaluation.
+            metric_collection: Deprecated: use `evaluatorCollection`, which
+                holds the same value.
             chatbot_role: This is the role of the chatbot in the thread, which
                 the multi-turn metrics that judge role adherence evaluate the
                 thread against.
-            overwrite_metrics: Set this to `true` to re-run every metric in the
-                collection and replace the results already stored, and omit this
-                field to keep those results and only run the metrics that have
-                none yet.
+            overwrite_metrics: Set this to `true` to re-run every evaluator in
+                the collection and replace the results already stored, and omit
+                this field to keep those results and only run the evaluators
+                that have none yet.
         """
         return self._api.request(
             HttpMethods.POST,
@@ -205,6 +224,7 @@ class EvaluateClient:
             response_schema=EvaluateThreadResult,
             request_schema=EvaluateThreadInput,
             body={
+                "evaluatorCollection": evaluator_collection,
                 "metricCollection": metric_collection,
                 "chatbotRole": chatbot_role,
                 "overwriteMetrics": overwrite_metrics,
@@ -215,30 +235,33 @@ class EvaluateClient:
     async def a_evaluate_thread(
         self,
         thread_id: str,
-        metric_collection: str,
         *,
+        evaluator_collection: Optional[str] = None,
+        metric_collection: Optional[str] = None,
         chatbot_role: Optional[str] = None,
         overwrite_metrics: Optional[bool] = None
     ) -> EvaluateThreadResult:
         """Evaluate Thread
 
-        Queues an evaluation of a thread against the multi-turn metrics in
-        `metricCollection`. The evaluation runs in the background, and its
+        Queues an evaluation of a thread against the multi-turn evaluators in
+        `evaluatorCollection`. The evaluation runs in the background, and its
         results are stored on the thread, so fetch the thread to read them once
         it has finished.
 
         Args:
             thread_id: The id of the thread, as you supplied it when creating
                 its traces.
-            metric_collection: The name of the multi-turn metric collection you
-                wish to use for evaluation.
+            evaluator_collection: The name of the multi-turn evaluator
+                collection you wish to use for evaluation.
+            metric_collection: Deprecated: use `evaluatorCollection`, which
+                holds the same value.
             chatbot_role: This is the role of the chatbot in the thread, which
                 the multi-turn metrics that judge role adherence evaluate the
                 thread against.
-            overwrite_metrics: Set this to `true` to re-run every metric in the
-                collection and replace the results already stored, and omit this
-                field to keep those results and only run the metrics that have
-                none yet.
+            overwrite_metrics: Set this to `true` to re-run every evaluator in
+                the collection and replace the results already stored, and omit
+                this field to keep those results and only run the evaluators
+                that have none yet.
         """
         return await self._api.a_request(
             HttpMethods.POST,
@@ -246,6 +269,7 @@ class EvaluateClient:
             response_schema=EvaluateThreadResult,
             request_schema=EvaluateThreadInput,
             body={
+                "evaluatorCollection": evaluator_collection,
                 "metricCollection": metric_collection,
                 "chatbotRole": chatbot_role,
                 "overwriteMetrics": overwrite_metrics,
@@ -256,27 +280,30 @@ class EvaluateClient:
     def evaluate_trace(
         self,
         trace_uuid: str,
-        metric_collection: str,
         *,
+        evaluator_collection: Optional[str] = None,
+        metric_collection: Optional[str] = None,
         overwrite_metrics: Optional[bool] = None
     ) -> EvaluateTraceResult:
         """Evaluate Trace
 
-        Queues an evaluation of a trace against the metrics in
-        `metricCollection`. The evaluation runs in the background, and its
+        Queues an evaluation of a trace against the evaluators in
+        `evaluatorCollection`. The evaluation runs in the background, and its
         results are stored on the trace, so fetch the trace to read them once it
         has finished.
 
         Args:
             trace_uuid: The unique identifier of the trace.
-            metric_collection: The name of the metric collection you wish to use
-                for evaluation. A single-turn collection scores the trace's
-                input and output, and a multi-turn collection scores the
+            evaluator_collection: The name of the evaluator collection you wish
+                to use for evaluation. A single-turn collection scores the
+                trace's input and output, and a multi-turn collection scores the
                 conversation inside the trace.
-            overwrite_metrics: Set this to `true` to re-run every metric in the
-                collection and replace the results already stored, and omit this
-                field to keep those results and only run the metrics that have
-                none yet.
+            metric_collection: Deprecated: use `evaluatorCollection`, which
+                holds the same value.
+            overwrite_metrics: Set this to `true` to re-run every evaluator in
+                the collection and replace the results already stored, and omit
+                this field to keep those results and only run the evaluators
+                that have none yet.
         """
         return self._api.request(
             HttpMethods.POST,
@@ -284,6 +311,7 @@ class EvaluateClient:
             response_schema=EvaluateTraceResult,
             request_schema=EvaluateTraceInput,
             body={
+                "evaluatorCollection": evaluator_collection,
                 "metricCollection": metric_collection,
                 "overwriteMetrics": overwrite_metrics,
             },
@@ -293,27 +321,30 @@ class EvaluateClient:
     async def a_evaluate_trace(
         self,
         trace_uuid: str,
-        metric_collection: str,
         *,
+        evaluator_collection: Optional[str] = None,
+        metric_collection: Optional[str] = None,
         overwrite_metrics: Optional[bool] = None
     ) -> EvaluateTraceResult:
         """Evaluate Trace
 
-        Queues an evaluation of a trace against the metrics in
-        `metricCollection`. The evaluation runs in the background, and its
+        Queues an evaluation of a trace against the evaluators in
+        `evaluatorCollection`. The evaluation runs in the background, and its
         results are stored on the trace, so fetch the trace to read them once it
         has finished.
 
         Args:
             trace_uuid: The unique identifier of the trace.
-            metric_collection: The name of the metric collection you wish to use
-                for evaluation. A single-turn collection scores the trace's
-                input and output, and a multi-turn collection scores the
+            evaluator_collection: The name of the evaluator collection you wish
+                to use for evaluation. A single-turn collection scores the
+                trace's input and output, and a multi-turn collection scores the
                 conversation inside the trace.
-            overwrite_metrics: Set this to `true` to re-run every metric in the
-                collection and replace the results already stored, and omit this
-                field to keep those results and only run the metrics that have
-                none yet.
+            metric_collection: Deprecated: use `evaluatorCollection`, which
+                holds the same value.
+            overwrite_metrics: Set this to `true` to re-run every evaluator in
+                the collection and replace the results already stored, and omit
+                this field to keep those results and only run the evaluators
+                that have none yet.
         """
         return await self._api.a_request(
             HttpMethods.POST,
@@ -321,6 +352,7 @@ class EvaluateClient:
             response_schema=EvaluateTraceResult,
             request_schema=EvaluateTraceInput,
             body={
+                "evaluatorCollection": evaluator_collection,
                 "metricCollection": metric_collection,
                 "overwriteMetrics": overwrite_metrics,
             },

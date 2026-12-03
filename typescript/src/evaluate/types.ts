@@ -52,7 +52,8 @@ export interface PromptHyperparameterInput {
 export type HyperparameterValueInput = string | PromptHyperparameterInput;
 
 export interface EvaluateInput {
-  metricCollection: string;
+  evaluatorCollection?: string;
+  metricCollection?: string;
   testCases: TestCaseInput[];
   hyperparameters?: Record<string, HyperparameterValueInput>;
   identifier?: string;
@@ -63,7 +64,8 @@ export interface EvaluateResult {
 }
 
 export interface EvaluateSpanInput {
-  metricCollection: string;
+  evaluatorCollection?: string;
+  metricCollection?: string;
   overwriteMetrics?: boolean;
 }
 
@@ -72,7 +74,8 @@ export interface EvaluateSpanResult {
 }
 
 export interface EvaluateThreadInput {
-  metricCollection: string;
+  evaluatorCollection?: string;
+  metricCollection?: string;
   chatbotRole?: string;
   overwriteMetrics?: boolean;
 }
@@ -82,7 +85,8 @@ export interface EvaluateThreadResult {
 }
 
 export interface EvaluateTraceInput {
-  metricCollection: string;
+  evaluatorCollection?: string;
+  metricCollection?: string;
   overwriteMetrics?: boolean;
 }
 

@@ -105,7 +105,14 @@ HyperparameterValueInput = Union[str, PromptHyperparameterInput]
 
 
 class EvaluateInput(ConfidentBaseModel):
-    metric_collection: str = Field(alias="metricCollection")
+    evaluator_collection: Optional[str] = Field(
+        default=None,
+        alias="evaluatorCollection",
+    )
+    metric_collection: Optional[str] = Field(
+        default=None,
+        alias="metricCollection",
+    )
     test_cases: List[TestCaseInput] = Field(alias="testCases")
     hyperparameters: Optional[Dict[str, HyperparameterValueInput]] = None
     identifier: Optional[str] = None
@@ -116,7 +123,14 @@ class EvaluateResult(ConfidentBaseModel):
 
 
 class EvaluateSpanInput(ConfidentBaseModel):
-    metric_collection: str = Field(alias="metricCollection")
+    evaluator_collection: Optional[str] = Field(
+        default=None,
+        alias="evaluatorCollection",
+    )
+    metric_collection: Optional[str] = Field(
+        default=None,
+        alias="metricCollection",
+    )
     overwrite_metrics: Optional[bool] = Field(
         default=None,
         alias="overwriteMetrics",
@@ -128,7 +142,14 @@ class EvaluateSpanResult(ConfidentBaseModel):
 
 
 class EvaluateThreadInput(ConfidentBaseModel):
-    metric_collection: str = Field(alias="metricCollection")
+    evaluator_collection: Optional[str] = Field(
+        default=None,
+        alias="evaluatorCollection",
+    )
+    metric_collection: Optional[str] = Field(
+        default=None,
+        alias="metricCollection",
+    )
     chatbot_role: Optional[str] = Field(default=None, alias="chatbotRole")
     overwrite_metrics: Optional[bool] = Field(
         default=None,
@@ -141,7 +162,14 @@ class EvaluateThreadResult(ConfidentBaseModel):
 
 
 class EvaluateTraceInput(ConfidentBaseModel):
-    metric_collection: str = Field(alias="metricCollection")
+    evaluator_collection: Optional[str] = Field(
+        default=None,
+        alias="evaluatorCollection",
+    )
+    metric_collection: Optional[str] = Field(
+        default=None,
+        alias="metricCollection",
+    )
     overwrite_metrics: Optional[bool] = Field(
         default=None,
         alias="overwriteMetrics",

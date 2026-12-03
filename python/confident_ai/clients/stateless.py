@@ -17,6 +17,9 @@ if TYPE_CHECKING:
     from confident_ai.datasets.client import DatasetsClient
     from confident_ai.evaluate.client import EvaluateClient
     from confident_ai.evaluation_rules.client import EvaluationRulesClient
+    from confident_ai.evaluator_collections.client import (
+        EvaluatorCollectionsClient,
+    )
     from confident_ai.export_destinations.client import ExportDestinationsClient
     from confident_ai.export_schedules.client import ExportSchedulesClient
     from confident_ai.forwarding_connectors.client import (
@@ -106,6 +109,14 @@ class StatelessClients:
         from confident_ai.evaluation_rules.client import EvaluationRulesClient
 
         return EvaluationRulesClient(self._api(ApiKeyKind.PROJECT))
+
+    @property
+    def evaluator_collections(self) -> "EvaluatorCollectionsClient":
+        from confident_ai.evaluator_collections.client import (
+            EvaluatorCollectionsClient,
+        )
+
+        return EvaluatorCollectionsClient(self._api(ApiKeyKind.PROJECT))
 
     @property
     def export_destinations(self) -> "ExportDestinationsClient":

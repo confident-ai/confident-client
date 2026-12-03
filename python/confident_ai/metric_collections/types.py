@@ -3,53 +3,12 @@
 # Do not edit by hand — change the route in confident-cloud
 # and regenerate.
 
-from enum import Enum
 from typing import List, Optional
 
 from pydantic import Field
 
-from confident_ai.common.types import ModelProvider
+from confident_ai.common.types import MetricSetting, MetricSettingInput
 from confident_ai.types import ConfidentBaseModel
-
-
-class EvalMode(Enum):
-    LLM = "LLM"
-    HYBRID = "HYBRID"
-    DECISION = "DECISION"
-
-
-class MetricRefInput(ConfidentBaseModel):
-    name: str
-
-
-class MetricSettingInput(ConfidentBaseModel):
-    metric: MetricRefInput
-    activated: Optional[bool] = None
-    threshold: Optional[float] = None
-    include_reason: Optional[bool] = Field(default=None, alias="includeReason")
-    strict_mode: Optional[bool] = Field(default=None, alias="strictMode")
-    sample_rate: Optional[float] = Field(default=None, alias="sampleRate")
-    evaluation_model_provider: Optional[ModelProvider] = Field(
-        default=None,
-        alias="evaluationModelProvider",
-    )
-    evaluation_model_name: Optional[str] = Field(
-        default=None,
-        alias="evaluationModelName",
-    )
-    evaluation_model_credential_id: Optional[str] = Field(
-        default=None,
-        alias="evaluationModelCredentialId",
-    )
-    decision_model_provider: Optional[ModelProvider] = Field(
-        default=None,
-        alias="decisionModelProvider",
-    )
-    decision_model_name: Optional[str] = Field(
-        default=None,
-        alias="decisionModelName",
-    )
-    eval_mode: Optional[EvalMode] = Field(default=None, alias="evalMode")
 
 
 class CreateMetricCollectionInput(ConfidentBaseModel):
@@ -68,32 +27,6 @@ class CreateMetricCollectionInput(ConfidentBaseModel):
         default=None,
         alias="outputTransformerId",
     )
-
-
-class MetricSummary(ConfidentBaseModel):
-    id: str
-    name: str
-
-
-class MetricSetting(ConfidentBaseModel):
-    metric: MetricSummary
-    activated: bool
-    threshold: float
-    include_reason: bool = Field(alias="includeReason")
-    strict_mode: bool = Field(alias="strictMode")
-    sample_rate: float = Field(alias="sampleRate")
-    evaluation_model_provider: Optional[ModelProvider] = Field(
-        alias="evaluationModelProvider",
-    )
-    evaluation_model_name: Optional[str] = Field(alias="evaluationModelName")
-    evaluation_model_credential_id: Optional[str] = Field(
-        alias="evaluationModelCredentialId",
-    )
-    decision_model_provider: Optional[ModelProvider] = Field(
-        alias="decisionModelProvider",
-    )
-    decision_model_name: Optional[str] = Field(alias="decisionModelName")
-    eval_mode: Optional[EvalMode] = Field(alias="evalMode")
 
 
 class MetricCollection(ConfidentBaseModel):

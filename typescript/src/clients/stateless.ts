@@ -13,6 +13,7 @@ import { DashboardsClient } from "../dashboards/client";
 import { DatasetsClient } from "../datasets/client";
 import { EvaluateClient } from "../evaluate/client";
 import { EvaluationRulesClient } from "../evaluation-rules/client";
+import { EvaluatorCollectionsClient } from "../evaluator-collections/client";
 import { ExportDestinationsClient } from "../export-destinations/client";
 import { ExportSchedulesClient } from "../export-schedules/client";
 import { ForwardingConnectorsClient } from "../forwarding-connectors/client";
@@ -79,6 +80,10 @@ export abstract class StatelessClients {
 
   get evaluationRules(): EvaluationRulesClient {
     return new EvaluationRulesClient(this.api(ApiKeyKind.PROJECT));
+  }
+
+  get evaluatorCollections(): EvaluatorCollectionsClient {
+    return new EvaluatorCollectionsClient(this.api(ApiKeyKind.PROJECT));
   }
 
   get exportDestinations(): ExportDestinationsClient {

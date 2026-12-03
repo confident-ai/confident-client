@@ -250,9 +250,9 @@ describe("images mappings", () => {
   it("maps media per test case when running evals", async () => {
     const text = `${Media.fromBytes(PNG, "image/png")}`;
 
-    await client.evaluate.runEvals("Vision", [
-      { input: text, actualOutput: "A cat" },
-    ]);
+    await client.evaluate.runEvals([{ input: text, actualOutput: "A cat" }], {
+      evaluatorCollection: "Vision",
+    });
 
     const testCase = (sentBody().testCases as Sent[])[0];
     expect(testCase.imagesMapping).toHaveProperty([keyOf(text)]);

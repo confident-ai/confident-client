@@ -6,7 +6,13 @@
 import { HttpMethods } from "../../api";
 import { Endpoints } from "../../endpoints";
 import { BranchesOperations } from "../branches/operations";
-import { Prompt, PromptCommitList } from "../types";
+import {
+  Prompt,
+  PromptCommit,
+  PromptCommitList,
+  PromptCommitTestRunList,
+  PromptTestRunSource,
+} from "../types";
 
 export class CommitsOperations extends BranchesOperations {
   /**
@@ -50,6 +56,63 @@ export class CommitsOperations extends BranchesOperations {
       HttpMethods.GET,
       Endpoints.PROMPT_COMMIT_ENDPOINT,
       { urlParams: { promptId, hash }, params: { branch } },
+    );
+  }
+
+  /**
+   * Update Prompt Commit
+   *
+   * Replaces the message of the prompt commit with the given `hash` and returns
+   * the commit. Only the message changes; the commit's content and hash stay
+   * the same.
+   *
+   * @param promptId The unique id of the prompt.
+   * @param hash The hash of the commit to pull.
+   * @param message The new message of the commit. It replaces the stored
+   *   message; the commit's content and hash are unchanged.
+   */
+  async updateCommit(
+    promptId: string,
+    hash: string,
+    message: string,
+  ): Promise<PromptCommit> {
+    return this.api.sendRequest<PromptCommit>(
+      HttpMethods.PUT,
+      Endpoints.PROMPT_COMMIT_ENDPOINT,
+      { body: { message }, urlParams: { promptId, hash } },
+    );
+  }
+
+  /**
+   * List Prompt Commit Test Runs
+   *
+   * Lists the test runs that evaluated the prompt commit with the given `hash`,
+   * newest first, as summaries without metric scores or test cases. Filter by
+   * `source` and page with `page` and `pageSize`. Use a test run's `id` with
+   * the test runs endpoints for its scores and test cases. Requires an active
+   * trial or paid plan.
+   *
+   * @param promptId The unique id of the prompt.
+   * @param hash The hash of the commit to pull.
+   * @param page The page of test runs to return. Defaults to 1.
+   * @param pageSize The number of test runs per page, at most 100. Defaults to
+   *   25.
+   * @param source Returns only test runs started this way. Omit to return all.
+   */
+  async getCommitTestRuns(
+    promptId: string,
+    hash: string,
+    options: {
+      page?: number;
+      pageSize?: number;
+      source?: PromptTestRunSource;
+    } = {},
+  ): Promise<PromptCommitTestRunList> {
+    const { page, pageSize, source } = options;
+    return this.api.sendRequest<PromptCommitTestRunList>(
+      HttpMethods.GET,
+      Endpoints.PROMPT_COMMIT_TEST_RUNS_ENDPOINT,
+      { urlParams: { promptId, hash }, params: { page, pageSize, source } },
     );
   }
 }

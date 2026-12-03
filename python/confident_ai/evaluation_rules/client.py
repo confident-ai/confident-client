@@ -3,7 +3,7 @@
 # Do not edit by hand — change the route in confident-cloud
 # and regenerate.
 
-from typing import Optional
+from typing import List, Optional
 
 from confident_ai.api import Api, HttpMethods
 from confident_ai.common.types import FilterSet, SpanType
@@ -82,9 +82,11 @@ class EvaluationRulesClient:
         self,
         name: str,
         data_model: EvaluationRuleDataModel,
-        metric_collection_id: str,
         *,
         enabled: Optional[bool] = None,
+        evaluator_collection_id: Optional[str] = None,
+        classifier_ids: Optional[List[str]] = None,
+        metric_collection_id: Optional[str] = None,
         description: Optional[str] = None,
         sample_rate: Optional[float] = None,
         span_type: Optional[SpanType] = None,
@@ -94,22 +96,29 @@ class EvaluationRulesClient:
     ) -> EvaluationRuleRef:
         """Create Evaluation Rule
 
-        Creates a standing rule that runs a metric collection against matching
-        production traces, spans or threads as they arrive, and returns its id.
-        Running metrics consumes LLM usage. The collection's turn type must
-        match the rule — `THREAD` rules need a multi-turn collection, `TRACE`
-        and `SPAN` rules a single-turn one — and only one enabled `THREAD` rule
-        may target a given collection.
+        Creates a standing rule that runs an evaluator collection, or
+        classifiers picked by `classifierIds`, against matching production
+        traces, spans or threads as they arrive, and returns its id. Running
+        evaluators consumes LLM usage. The collection's turn type must match the
+        rule — `THREAD` rules need a multi-turn collection, `TRACE` and `SPAN`
+        rules a single-turn one — and only one enabled `THREAD` rule may target
+        a given collection.
 
         Args:
             name: A name for the rule, unique within the project.
-            metric_collection_id: The id of the metric collection to run. It
-                must be multi-turn for `THREAD` rules and single-turn for `SPAN`
-                rules. A `TRACE` rule takes either: a single-turn collection
-                scores the trace's input and output, and a multi-turn one scores
-                the conversation inside the trace.
             enabled: Whether the rule evaluates matching items as they arrive.
                 Defaults to `true`.
+            evaluator_collection_id: The id of the collection to run. Its
+                scorers must be multi-turn for `THREAD` rules and single-turn
+                for `SPAN` rules. A `TRACE` rule takes either: a single-turn
+                collection scores the trace's input and output, and a multi-turn
+                one scores the conversation inside the trace. Send either this
+                or `classifierIds`, not both.
+            classifier_ids: The ids of classifiers the rule runs directly,
+                instead of a collection. Send either this or
+                `evaluatorCollectionId`, not both.
+            metric_collection_id: Deprecated: use `evaluatorCollectionId`, which
+                holds the same value.
             description: A note about what the rule checks. Send `null` to clear
                 it.
             sample_rate: The fraction of matching items to evaluate, between 0
@@ -128,7 +137,7 @@ class EvaluationRulesClient:
                 the project's thread idle time for `THREAD` rules or trace idle
                 time for `TRACE` rules.
             overwrite_evals: Re-evaluate items that already have results for
-                this metric collection instead of skipping them. Defaults to
+                this evaluator collection instead of skipping them. Defaults to
                 `false` on create; omit it on an update to leave it unchanged.
         """
         return self._api.request(
@@ -139,8 +148,10 @@ class EvaluationRulesClient:
             body={
                 "name": name,
                 "dataModel": data_model,
-                "metricCollectionId": metric_collection_id,
                 "enabled": enabled,
+                "evaluatorCollectionId": evaluator_collection_id,
+                "classifierIds": classifier_ids,
+                "metricCollectionId": metric_collection_id,
                 "description": description,
                 "sampleRate": sample_rate,
                 "spanType": span_type,
@@ -154,9 +165,11 @@ class EvaluationRulesClient:
         self,
         name: str,
         data_model: EvaluationRuleDataModel,
-        metric_collection_id: str,
         *,
         enabled: Optional[bool] = None,
+        evaluator_collection_id: Optional[str] = None,
+        classifier_ids: Optional[List[str]] = None,
+        metric_collection_id: Optional[str] = None,
         description: Optional[str] = None,
         sample_rate: Optional[float] = None,
         span_type: Optional[SpanType] = None,
@@ -166,22 +179,29 @@ class EvaluationRulesClient:
     ) -> EvaluationRuleRef:
         """Create Evaluation Rule
 
-        Creates a standing rule that runs a metric collection against matching
-        production traces, spans or threads as they arrive, and returns its id.
-        Running metrics consumes LLM usage. The collection's turn type must
-        match the rule — `THREAD` rules need a multi-turn collection, `TRACE`
-        and `SPAN` rules a single-turn one — and only one enabled `THREAD` rule
-        may target a given collection.
+        Creates a standing rule that runs an evaluator collection, or
+        classifiers picked by `classifierIds`, against matching production
+        traces, spans or threads as they arrive, and returns its id. Running
+        evaluators consumes LLM usage. The collection's turn type must match the
+        rule — `THREAD` rules need a multi-turn collection, `TRACE` and `SPAN`
+        rules a single-turn one — and only one enabled `THREAD` rule may target
+        a given collection.
 
         Args:
             name: A name for the rule, unique within the project.
-            metric_collection_id: The id of the metric collection to run. It
-                must be multi-turn for `THREAD` rules and single-turn for `SPAN`
-                rules. A `TRACE` rule takes either: a single-turn collection
-                scores the trace's input and output, and a multi-turn one scores
-                the conversation inside the trace.
             enabled: Whether the rule evaluates matching items as they arrive.
                 Defaults to `true`.
+            evaluator_collection_id: The id of the collection to run. Its
+                scorers must be multi-turn for `THREAD` rules and single-turn
+                for `SPAN` rules. A `TRACE` rule takes either: a single-turn
+                collection scores the trace's input and output, and a multi-turn
+                one scores the conversation inside the trace. Send either this
+                or `classifierIds`, not both.
+            classifier_ids: The ids of classifiers the rule runs directly,
+                instead of a collection. Send either this or
+                `evaluatorCollectionId`, not both.
+            metric_collection_id: Deprecated: use `evaluatorCollectionId`, which
+                holds the same value.
             description: A note about what the rule checks. Send `null` to clear
                 it.
             sample_rate: The fraction of matching items to evaluate, between 0
@@ -200,7 +220,7 @@ class EvaluationRulesClient:
                 the project's thread idle time for `THREAD` rules or trace idle
                 time for `TRACE` rules.
             overwrite_evals: Re-evaluate items that already have results for
-                this metric collection instead of skipping them. Defaults to
+                this evaluator collection instead of skipping them. Defaults to
                 `false` on create; omit it on an update to leave it unchanged.
         """
         return await self._api.a_request(
@@ -211,8 +231,10 @@ class EvaluationRulesClient:
             body={
                 "name": name,
                 "dataModel": data_model,
-                "metricCollectionId": metric_collection_id,
                 "enabled": enabled,
+                "evaluatorCollectionId": evaluator_collection_id,
+                "classifierIds": classifier_ids,
+                "metricCollectionId": metric_collection_id,
                 "description": description,
                 "sampleRate": sample_rate,
                 "spanType": span_type,
@@ -226,7 +248,7 @@ class EvaluationRulesClient:
         """Get Evaluation Rule
 
         Retrieves an evaluation rule by id with its full configuration,
-        including the filters an item must match and the id of the metric
+        including the filters an item must match and the id of the evaluator
         collection it runs.
 
         Args:
@@ -243,7 +265,7 @@ class EvaluationRulesClient:
         """Get Evaluation Rule
 
         Retrieves an evaluation rule by id with its full configuration,
-        including the filters an item must match and the id of the metric
+        including the filters an item must match and the id of the evaluator
         collection it runs.
 
         Args:
@@ -263,6 +285,8 @@ class EvaluationRulesClient:
         name: Optional[str] = None,
         enabled: Optional[bool] = None,
         data_model: Optional[EvaluationRuleDataModel] = None,
+        evaluator_collection_id: Optional[str] = None,
+        classifier_ids: Optional[List[str]] = None,
         metric_collection_id: Optional[str] = None,
         description: Optional[str] = None,
         sample_rate: Optional[float] = None,
@@ -277,14 +301,26 @@ class EvaluationRulesClient:
         changed; omitting a field leaves it untouched, and sending `null` clears
         it. Constraints are re-checked against the rule the update produces, not
         just the fields you sent, so switching a rule to `THREAD` still requires
-        a multi-turn metric collection.
+        a multi-turn evaluator collection. A rule runs either a collection or
+        classifiers picked directly: classifiers the rule runs are kept unless
+        you send `classifierIds`, and setting a collection on a rule that runs
+        classifiers directly is rejected unless you also send `classifierIds:
+        []`.
 
         Args:
             evaluation_rule_id: The id of the evaluation rule.
             name: A new name for the rule, unique within the project.
             enabled: Whether the rule evaluates matching items as they arrive.
-            metric_collection_id: The id of a different metric collection to
-                run.
+            evaluator_collection_id: The id of a different collection to run. A
+                rule runs either a collection or classifiers picked directly, so
+                setting a collection on a rule that runs classifiers directly is
+                rejected unless you also send `classifierIds: []`. Send `null`
+                to stop running the collection, together with `classifierIds`.
+            classifier_ids: The ids of classifiers the rule runs directly,
+                replacing the ones it runs now. Omit it to keep them; send `[]`
+                to stop running them.
+            metric_collection_id: Deprecated: use `evaluatorCollectionId`, which
+                holds the same value.
             description: A note about what the rule checks. Send `null` to clear
                 it.
             sample_rate: The fraction of matching items to evaluate, between 0
@@ -303,7 +339,7 @@ class EvaluationRulesClient:
                 the project's thread idle time for `THREAD` rules or trace idle
                 time for `TRACE` rules.
             overwrite_evals: Re-evaluate items that already have results for
-                this metric collection instead of skipping them. Defaults to
+                this evaluator collection instead of skipping them. Defaults to
                 `false` on create; omit it on an update to leave it unchanged.
         """
         return self._api.request(
@@ -315,6 +351,8 @@ class EvaluationRulesClient:
                 "name": name,
                 "enabled": enabled,
                 "dataModel": data_model,
+                "evaluatorCollectionId": evaluator_collection_id,
+                "classifierIds": classifier_ids,
                 "metricCollectionId": metric_collection_id,
                 "description": description,
                 "sampleRate": sample_rate,
@@ -333,6 +371,8 @@ class EvaluationRulesClient:
         name: Optional[str] = None,
         enabled: Optional[bool] = None,
         data_model: Optional[EvaluationRuleDataModel] = None,
+        evaluator_collection_id: Optional[str] = None,
+        classifier_ids: Optional[List[str]] = None,
         metric_collection_id: Optional[str] = None,
         description: Optional[str] = None,
         sample_rate: Optional[float] = None,
@@ -347,14 +387,26 @@ class EvaluationRulesClient:
         changed; omitting a field leaves it untouched, and sending `null` clears
         it. Constraints are re-checked against the rule the update produces, not
         just the fields you sent, so switching a rule to `THREAD` still requires
-        a multi-turn metric collection.
+        a multi-turn evaluator collection. A rule runs either a collection or
+        classifiers picked directly: classifiers the rule runs are kept unless
+        you send `classifierIds`, and setting a collection on a rule that runs
+        classifiers directly is rejected unless you also send `classifierIds:
+        []`.
 
         Args:
             evaluation_rule_id: The id of the evaluation rule.
             name: A new name for the rule, unique within the project.
             enabled: Whether the rule evaluates matching items as they arrive.
-            metric_collection_id: The id of a different metric collection to
-                run.
+            evaluator_collection_id: The id of a different collection to run. A
+                rule runs either a collection or classifiers picked directly, so
+                setting a collection on a rule that runs classifiers directly is
+                rejected unless you also send `classifierIds: []`. Send `null`
+                to stop running the collection, together with `classifierIds`.
+            classifier_ids: The ids of classifiers the rule runs directly,
+                replacing the ones it runs now. Omit it to keep them; send `[]`
+                to stop running them.
+            metric_collection_id: Deprecated: use `evaluatorCollectionId`, which
+                holds the same value.
             description: A note about what the rule checks. Send `null` to clear
                 it.
             sample_rate: The fraction of matching items to evaluate, between 0
@@ -373,7 +425,7 @@ class EvaluationRulesClient:
                 the project's thread idle time for `THREAD` rules or trace idle
                 time for `TRACE` rules.
             overwrite_evals: Re-evaluate items that already have results for
-                this metric collection instead of skipping them. Defaults to
+                this evaluator collection instead of skipping them. Defaults to
                 `false` on create; omit it on an update to leave it unchanged.
         """
         return await self._api.a_request(
@@ -385,6 +437,8 @@ class EvaluationRulesClient:
                 "name": name,
                 "enabled": enabled,
                 "dataModel": data_model,
+                "evaluatorCollectionId": evaluator_collection_id,
+                "classifierIds": classifier_ids,
                 "metricCollectionId": metric_collection_id,
                 "description": description,
                 "sampleRate": sample_rate,
@@ -399,9 +453,8 @@ class EvaluationRulesClient:
     def delete(self, evaluation_rule_id: str) -> EvaluationRuleRef:
         """Delete Evaluation Rule
 
-        Permanently deletes an evaluation rule. Metric results it already
-        produced are kept; only the rule stops running. This action cannot be
-        undone.
+        Permanently deletes an evaluation rule. Results it already produced are
+        kept; only the rule stops running. This action cannot be undone.
 
         Args:
             evaluation_rule_id: The id of the evaluation rule.
@@ -416,9 +469,8 @@ class EvaluationRulesClient:
     async def a_delete(self, evaluation_rule_id: str) -> EvaluationRuleRef:
         """Delete Evaluation Rule
 
-        Permanently deletes an evaluation rule. Metric results it already
-        produced are kept; only the rule stops running. This action cannot be
-        undone.
+        Permanently deletes an evaluation rule. Results it already produced are
+        kept; only the rule stops running. This action cannot be undone.
 
         Args:
             evaluation_rule_id: The id of the evaluation rule.

@@ -34,6 +34,12 @@ class AuditLogExportStatus(Enum):
     ERRORED = "ERRORED"
 
 
+class EvalMode(Enum):
+    LLM = "LLM"
+    HYBRID = "HYBRID"
+    DECISION = "DECISION"
+
+
 class EvaluationErrorType(Enum):
     AI_CONNECTION_ERROR = "AI_CONNECTION_ERROR"
     TRANSFORMER_ERROR = "TRANSFORMER_ERROR"
@@ -152,12 +158,24 @@ class ScheduleRecurrenceType(Enum):
     INTERVAL = "INTERVAL"
 
 
+class SpanLevel(Enum):
+    DEBUG = "DEBUG"
+    INFO = "INFO"
+
+
 class SpanType(Enum):
     SPAN = "SPAN"
     AGENT = "AGENT"
     TOOL = "TOOL"
     RETRIEVER = "RETRIEVER"
     LLM = "LLM"
+
+
+class TestRunStatus(Enum):
+    IN_PROGRESS = "IN_PROGRESS"
+    COMPLETED = "COMPLETED"
+    ERRORED = "ERRORED"
+    CANCELLED = "CANCELLED"
 
 
 class ToolCallType(Enum):
@@ -456,6 +474,7 @@ class FilterSetGroupFilter(ConfidentBaseModel):
         "Model",
         "Provider",
         "Integration",
+        "Level",
         "Temperature",
         "Top-P",
         "Max tokens",
@@ -680,7 +699,19 @@ class PromptMetricConfigMessage(ConfidentBaseModel):
 
 
 class PromptMetricConfigVariables(ConfidentBaseModel):
-    field: Literal["input", "output", "metadata", "tools_called", "trace"]
+    field: Literal[
+        "input",
+        "output",
+        "metadata",
+        "tools_called",
+        "trace",
+        "turns",
+        "scenario",
+        "expected_outcome",
+        "user_description",
+        "chatbot_role",
+        "context",
+    ]
     path: List[Union[str, int]]
 
 
@@ -764,8 +795,74 @@ class MetricInput(ConfidentBaseModel):
     )
 
 
+class MetricListSkipped(ConfidentBaseModel):
+    name: str
+    error: str
+
+
 class MetricList(ConfidentBaseModel):
     metrics: List[Metric]
+    skipped: Optional[List[MetricListSkipped]] = None
+
+
+class MetricRefInput(ConfidentBaseModel):
+    name: str
+
+
+class MetricSummary(ConfidentBaseModel):
+    id: str
+    name: str
+
+
+class MetricSetting(ConfidentBaseModel):
+    metric: MetricSummary
+    activated: bool
+    threshold: float
+    include_reason: bool = Field(alias="includeReason")
+    strict_mode: bool = Field(alias="strictMode")
+    sample_rate: float = Field(alias="sampleRate")
+    evaluation_model_provider: Optional[ModelProvider] = Field(
+        alias="evaluationModelProvider",
+    )
+    evaluation_model_name: Optional[str] = Field(alias="evaluationModelName")
+    evaluation_model_credential_id: Optional[str] = Field(
+        alias="evaluationModelCredentialId",
+    )
+    decision_model_provider: Optional[ModelProvider] = Field(
+        alias="decisionModelProvider",
+    )
+    decision_model_name: Optional[str] = Field(alias="decisionModelName")
+    eval_mode: Optional[EvalMode] = Field(alias="evalMode")
+
+
+class MetricSettingInput(ConfidentBaseModel):
+    metric: MetricRefInput
+    activated: Optional[bool] = None
+    threshold: Optional[float] = None
+    include_reason: Optional[bool] = Field(default=None, alias="includeReason")
+    strict_mode: Optional[bool] = Field(default=None, alias="strictMode")
+    sample_rate: Optional[float] = Field(default=None, alias="sampleRate")
+    evaluation_model_provider: Optional[ModelProvider] = Field(
+        default=None,
+        alias="evaluationModelProvider",
+    )
+    evaluation_model_name: Optional[str] = Field(
+        default=None,
+        alias="evaluationModelName",
+    )
+    evaluation_model_credential_id: Optional[str] = Field(
+        default=None,
+        alias="evaluationModelCredentialId",
+    )
+    decision_model_provider: Optional[ModelProvider] = Field(
+        default=None,
+        alias="decisionModelProvider",
+    )
+    decision_model_name: Optional[str] = Field(
+        default=None,
+        alias="decisionModelName",
+    )
+    eval_mode: Optional[EvalMode] = Field(default=None, alias="evalMode")
 
 
 class Model(ConfidentBaseModel):
@@ -898,6 +995,7 @@ class Span(ConfidentBaseModel):
     end_time: str = Field(alias="endTime")
     error: Optional[str]
     integration: Optional[str]
+    level: Optional[SpanLevel]
     provider: Optional[str]
     model: Optional[str]
     endpoint: Optional[str]

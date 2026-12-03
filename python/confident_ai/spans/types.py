@@ -8,7 +8,7 @@ from typing import Any, Dict, List, Optional
 
 from pydantic import Field
 
-from confident_ai.common.types import SpanType, TraceSpanStatus
+from confident_ai.common.types import SpanLevel, SpanType, TraceSpanStatus
 from confident_ai.types import ConfidentBaseModel
 
 
@@ -31,6 +31,7 @@ class SpanSummary(ConfidentBaseModel):
     end_time: str = Field(alias="endTime")
     error: Optional[str]
     integration: Optional[str]
+    level: Optional[SpanLevel]
     provider: Optional[str]
     model: Optional[str]
     endpoint: Optional[str]

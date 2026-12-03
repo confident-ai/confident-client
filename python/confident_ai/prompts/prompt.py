@@ -247,7 +247,8 @@ class Prompt:
         Args:
             commit: The hash of the commit to pull. Defaults to `latest`.
             version: The version number of the prompt to pull.
-            label: The label of the version to pull.
+            label: A label of the prompt, such as `production`. A label is
+                unique within the prompt and points at one version at a time.
             branch: The name of the branch to read from. Defaults to `main` when
                 omitted. Only valid with `commit`.
         """
@@ -298,7 +299,8 @@ class Prompt:
         Args:
             commit: The hash of the commit to pull. Defaults to `latest`.
             version: The version number of the prompt to pull.
-            label: The label of the version to pull.
+            label: A label of the prompt, such as `production`. A label is
+                unique within the prompt and points at one version at a time.
             branch: The name of the branch to read from. Defaults to `main` when
                 omitted. Only valid with `commit`.
         """

@@ -157,6 +157,7 @@ class TracesClient:
         user: Optional[UserInput] = None,
         customer_id: Optional[str] = None,
         customer: Optional[CustomerInput] = None,
+        evaluator_collection: Optional[str] = None,
         metric_collection: Optional[str] = None,
         test_run_id: Optional[str] = None,
         test_case_id: Optional[str] = None,
@@ -204,11 +205,13 @@ class TracesClient:
             customer_id: This is the unique identifier of the customer the trace
                 belongs to — the account, tenant or organization your end user
                 belongs to.
-            metric_collection: This is the metric collection you wish to use to
-                evaluate the trace.
+            evaluator_collection: This is the evaluator collection you wish to
+                use to evaluate the trace.
+            metric_collection: Deprecated: use `evaluatorCollection`, which
+                holds the same value.
             test_run_id: This is the unique identifier of the test run to
                 associate the trace with. When set, the trace becomes one test
-                case in that test run and `metricCollection` is required. It
+                case in that test run and `evaluatorCollection` is required. It
                 cannot be combined with `testCaseId`.
             test_case_id: The id of an existing test case to attach the trace
                 to, when the trace was produced while evaluating that test case.
@@ -256,6 +259,7 @@ class TracesClient:
                 "user": user,
                 "customerId": customer_id,
                 "customer": customer,
+                "evaluatorCollection": evaluator_collection,
                 "metricCollection": metric_collection,
                 "testRunId": test_run_id,
                 "testCaseId": test_case_id,
@@ -290,6 +294,7 @@ class TracesClient:
         user: Optional[UserInput] = None,
         customer_id: Optional[str] = None,
         customer: Optional[CustomerInput] = None,
+        evaluator_collection: Optional[str] = None,
         metric_collection: Optional[str] = None,
         test_run_id: Optional[str] = None,
         test_case_id: Optional[str] = None,
@@ -337,11 +342,13 @@ class TracesClient:
             customer_id: This is the unique identifier of the customer the trace
                 belongs to — the account, tenant or organization your end user
                 belongs to.
-            metric_collection: This is the metric collection you wish to use to
-                evaluate the trace.
+            evaluator_collection: This is the evaluator collection you wish to
+                use to evaluate the trace.
+            metric_collection: Deprecated: use `evaluatorCollection`, which
+                holds the same value.
             test_run_id: This is the unique identifier of the test run to
                 associate the trace with. When set, the trace becomes one test
-                case in that test run and `metricCollection` is required. It
+                case in that test run and `evaluatorCollection` is required. It
                 cannot be combined with `testCaseId`.
             test_case_id: The id of an existing test case to attach the trace
                 to, when the trace was produced while evaluating that test case.
@@ -389,6 +396,7 @@ class TracesClient:
                 "user": user,
                 "customerId": customer_id,
                 "customer": customer,
+                "evaluatorCollection": evaluator_collection,
                 "metricCollection": metric_collection,
                 "testRunId": test_run_id,
                 "testCaseId": test_case_id,

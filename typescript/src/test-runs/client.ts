@@ -75,22 +75,28 @@ export class TestRunsClient {
    *
    * Creates a new in-progress test run and returns its id. Use this id as the
    * `testRunId` when ingesting traces so that each trace becomes one test case
-   * in this run, evaluated with `metricCollection` when one is given.
+   * in this run, evaluated with `evaluatorCollection` when one is given.
    *
-   * @param metricCollection The name of the metric collection used to evaluate
-   *   the test cases formed from traces ingested into this test run. It must be
-   *   a single-turn collection.
+   * @param evaluatorCollection The name of the evaluator collection used to
+   *   evaluate the test cases formed from traces ingested into this test run.
+   *   It must be a single-turn collection.
+   * @param metricCollection Deprecated: use `evaluatorCollection`, which holds
+   *   the same value.
    * @param identifier An optional human-readable identifier for the test run,
    *   shown on the Confident AI platform.
    */
   async create(
-    metricCollection?: string,
-    identifier?: string,
+    options: {
+      evaluatorCollection?: string;
+      metricCollection?: string;
+      identifier?: string;
+    } = {},
   ): Promise<TestRunRef> {
+    const { evaluatorCollection, metricCollection, identifier } = options;
     return this.api.sendRequest<TestRunRef>(
       HttpMethods.POST,
       Endpoints.TEST_RUNS_ENDPOINT,
-      { body: { metricCollection, identifier } },
+      { body: { evaluatorCollection, metricCollection, identifier } },
     );
   }
 
@@ -104,7 +110,7 @@ export class TestRunsClient {
    * for single-turn AI connection evaluations only. Responds `410` when the
    * `testCaseId` is unknown or its result window has closed, `409` when the
    * test run is no longer accepting results, and `400` when the test run is
-   * multi-turn or has no metric collection.
+   * multi-turn or has no evaluator collection.
    *
    * @param testCaseId The test case id Confident AI sent to your AI connection
    *   as `confident.testCaseId` when it dispatched this golden.

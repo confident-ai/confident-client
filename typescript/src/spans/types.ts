@@ -3,7 +3,7 @@
 // Do not edit by hand — change the route in confident-cloud
 // and regenerate.
 
-import { SpanType, TraceSpanStatus } from "../common/types";
+import { SpanLevel, SpanType, TraceSpanStatus } from "../common/types";
 
 export enum SpanSortBy {
   CREATEDAT = "createdAt",
@@ -24,6 +24,7 @@ export interface SpanSummary {
   endTime: string;
   error: string | null;
   integration: string | null;
+  level: SpanLevel | null;
   provider: string | null;
   model: string | null;
   endpoint: string | null;

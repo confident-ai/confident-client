@@ -22,7 +22,18 @@ class CreateEvaluationRuleInput(ConfidentBaseModel):
     name: str
     enabled: Optional[bool] = None
     data_model: EvaluationRuleDataModel = Field(alias="dataModel")
-    metric_collection_id: str = Field(alias="metricCollectionId")
+    evaluator_collection_id: Optional[str] = Field(
+        default=None,
+        alias="evaluatorCollectionId",
+    )
+    classifier_ids: Optional[List[str]] = Field(
+        default=None,
+        alias="classifierIds",
+    )
+    metric_collection_id: Optional[str] = Field(
+        default=None,
+        alias="metricCollectionId",
+    )
     description: Optional[str] = None
     sample_rate: Optional[float] = Field(default=None, alias="sampleRate")
     span_type: Optional[SpanType] = Field(default=None, alias="spanType")
@@ -48,7 +59,11 @@ class EvaluationRule(ConfidentBaseModel):
     filters: Optional[FilterSet]
     thread_timelimit: Optional[int] = Field(alias="threadTimelimit")
     overwrite_evals: bool = Field(alias="overwriteEvals")
+    evaluator_collection_id: Optional[str] = Field(
+        alias="evaluatorCollectionId",
+    )
     metric_collection_id: Optional[str] = Field(alias="metricCollectionId")
+    classifier_ids: List[str] = Field(alias="classifierIds")
     created_at: str = Field(alias="createdAt")
     updated_at: str = Field(alias="updatedAt")
 
@@ -79,6 +94,14 @@ class UpdateEvaluationRuleInput(ConfidentBaseModel):
     data_model: Optional[EvaluationRuleDataModel] = Field(
         default=None,
         alias="dataModel",
+    )
+    evaluator_collection_id: Optional[str] = Field(
+        default=None,
+        alias="evaluatorCollectionId",
+    )
+    classifier_ids: Optional[List[str]] = Field(
+        default=None,
+        alias="classifierIds",
     )
     metric_collection_id: Optional[str] = Field(
         default=None,

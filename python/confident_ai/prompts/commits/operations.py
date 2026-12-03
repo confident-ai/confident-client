@@ -7,7 +7,14 @@ from typing import Optional
 
 from confident_ai.api import Api, HttpMethods
 from confident_ai.endpoints import Endpoints
-from confident_ai.prompts.types import Prompt, PromptCommitList
+from confident_ai.prompts.types import (
+    Prompt,
+    PromptCommit,
+    PromptCommitList,
+    PromptCommitTestRunList,
+    PromptTestRunSource,
+    UpdatePromptCommitInput,
+)
 
 
 class CommitsOperations:
@@ -97,4 +104,118 @@ class CommitsOperations:
             response_schema=Prompt,
             path={"promptId": prompt_id, "hash": hash},
             query={"branch": branch},
+        )
+
+    def update_commit(
+        self, prompt_id: str, hash: str, message: str
+    ) -> PromptCommit:
+        """Update Prompt Commit
+
+        Replaces the message of the prompt commit with the given `hash` and
+        returns the commit. Only the message changes; the commit's content and
+        hash stay the same.
+
+        Args:
+            prompt_id: The unique id of the prompt.
+            hash: The hash of the commit to pull.
+            message: The new message of the commit. It replaces the stored
+                message; the commit's content and hash are unchanged.
+        """
+        return self._api.request(
+            HttpMethods.PUT,
+            Endpoints.PROMPT_COMMIT_ENDPOINT,
+            response_schema=PromptCommit,
+            request_schema=UpdatePromptCommitInput,
+            body={"message": message},
+            path={"promptId": prompt_id, "hash": hash},
+        )
+
+    async def a_update_commit(
+        self, prompt_id: str, hash: str, message: str
+    ) -> PromptCommit:
+        """Update Prompt Commit
+
+        Replaces the message of the prompt commit with the given `hash` and
+        returns the commit. Only the message changes; the commit's content and
+        hash stay the same.
+
+        Args:
+            prompt_id: The unique id of the prompt.
+            hash: The hash of the commit to pull.
+            message: The new message of the commit. It replaces the stored
+                message; the commit's content and hash are unchanged.
+        """
+        return await self._api.a_request(
+            HttpMethods.PUT,
+            Endpoints.PROMPT_COMMIT_ENDPOINT,
+            response_schema=PromptCommit,
+            request_schema=UpdatePromptCommitInput,
+            body={"message": message},
+            path={"promptId": prompt_id, "hash": hash},
+        )
+
+    def get_commit_test_runs(
+        self,
+        prompt_id: str,
+        hash: str,
+        *,
+        page: Optional[int] = None,
+        page_size: Optional[int] = None,
+        source: Optional[PromptTestRunSource] = None
+    ) -> PromptCommitTestRunList:
+        """List Prompt Commit Test Runs
+
+        Lists the test runs that evaluated the prompt commit with the given
+        `hash`, newest first, as summaries without metric scores or test cases.
+        Filter by `source` and page with `page` and `pageSize`. Use a test run's
+        `id` with the test runs endpoints for its scores and test cases.
+        Requires an active trial or paid plan.
+
+        Args:
+            prompt_id: The unique id of the prompt.
+            hash: The hash of the commit to pull.
+            page: The page of test runs to return. Defaults to 1.
+            page_size: The number of test runs per page, at most 100. Defaults
+                to 25.
+            source: Returns only test runs started this way. Omit to return all.
+        """
+        return self._api.request(
+            HttpMethods.GET,
+            Endpoints.PROMPT_COMMIT_TEST_RUNS_ENDPOINT,
+            response_schema=PromptCommitTestRunList,
+            path={"promptId": prompt_id, "hash": hash},
+            query={"page": page, "pageSize": page_size, "source": source},
+        )
+
+    async def a_get_commit_test_runs(
+        self,
+        prompt_id: str,
+        hash: str,
+        *,
+        page: Optional[int] = None,
+        page_size: Optional[int] = None,
+        source: Optional[PromptTestRunSource] = None
+    ) -> PromptCommitTestRunList:
+        """List Prompt Commit Test Runs
+
+        Lists the test runs that evaluated the prompt commit with the given
+        `hash`, newest first, as summaries without metric scores or test cases.
+        Filter by `source` and page with `page` and `pageSize`. Use a test run's
+        `id` with the test runs endpoints for its scores and test cases.
+        Requires an active trial or paid plan.
+
+        Args:
+            prompt_id: The unique id of the prompt.
+            hash: The hash of the commit to pull.
+            page: The page of test runs to return. Defaults to 1.
+            page_size: The number of test runs per page, at most 100. Defaults
+                to 25.
+            source: Returns only test runs started this way. Omit to return all.
+        """
+        return await self._api.a_request(
+            HttpMethods.GET,
+            Endpoints.PROMPT_COMMIT_TEST_RUNS_ENDPOINT,
+            response_schema=PromptCommitTestRunList,
+            path={"promptId": prompt_id, "hash": hash},
+            query={"page": page, "pageSize": page_size, "source": source},
         )

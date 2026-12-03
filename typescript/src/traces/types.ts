@@ -6,6 +6,7 @@
 import {
   Classification,
   EvaluationErrorType,
+  SpanLevel,
   ToolCall,
   TraceSpanStatus,
 } from "../common/types";
@@ -42,6 +43,7 @@ export interface AgentSpanInput {
   endTime: string;
   parentUuid?: string;
   metadata?: Record<string, unknown>;
+  evaluatorCollection?: string;
   metricCollection?: string;
   retrievalContext?: string[];
   context?: string[];
@@ -49,6 +51,7 @@ export interface AgentSpanInput {
   toolsCalled?: ToolCall[];
   expectedTools?: ToolCall[];
   integration?: string;
+  level?: SpanLevel;
   metricsData?: MetricDataInput[];
   availableTools: string[];
   agentHandoffs: string[];
@@ -66,6 +69,7 @@ export interface BaseSpanInput {
   endTime: string;
   parentUuid?: string;
   metadata?: Record<string, unknown>;
+  evaluatorCollection?: string;
   metricCollection?: string;
   retrievalContext?: string[];
   context?: string[];
@@ -73,6 +77,7 @@ export interface BaseSpanInput {
   toolsCalled?: ToolCall[];
   expectedTools?: ToolCall[];
   integration?: string;
+  level?: SpanLevel;
   metricsData?: MetricDataInput[];
 }
 
@@ -104,6 +109,7 @@ export interface LlmSpanInput {
   endTime: string;
   parentUuid?: string;
   metadata?: Record<string, unknown>;
+  evaluatorCollection?: string;
   metricCollection?: string;
   retrievalContext?: string[];
   context?: string[];
@@ -111,6 +117,7 @@ export interface LlmSpanInput {
   toolsCalled?: ToolCall[];
   expectedTools?: ToolCall[];
   integration?: string;
+  level?: SpanLevel;
   metricsData?: MetricDataInput[];
   model?: string;
   provider?: string;
@@ -150,6 +157,7 @@ export interface RetrieverSpanInput {
   endTime: string;
   parentUuid?: string;
   metadata?: Record<string, unknown>;
+  evaluatorCollection?: string;
   metricCollection?: string;
   retrievalContext?: string[];
   context?: string[];
@@ -157,6 +165,7 @@ export interface RetrieverSpanInput {
   toolsCalled?: ToolCall[];
   expectedTools?: ToolCall[];
   integration?: string;
+  level?: SpanLevel;
   metricsData?: MetricDataInput[];
   embedder: string;
   topK?: number;
@@ -175,6 +184,7 @@ export interface ToolSpanInput {
   endTime: string;
   parentUuid?: string;
   metadata?: Record<string, unknown>;
+  evaluatorCollection?: string;
   metricCollection?: string;
   retrievalContext?: string[];
   context?: string[];
@@ -182,6 +192,7 @@ export interface ToolSpanInput {
   toolsCalled?: ToolCall[];
   expectedTools?: ToolCall[];
   integration?: string;
+  level?: SpanLevel;
   metricsData?: MetricDataInput[];
   description?: string;
 }
@@ -216,6 +227,7 @@ export interface CreateTraceInput {
   user?: UserInput;
   customerId?: string;
   customer?: CustomerInput;
+  evaluatorCollection?: string;
   metricCollection?: string;
   testRunId?: string;
   testCaseId?: string;

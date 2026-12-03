@@ -35,7 +35,7 @@ export class ProjectsOperations {
    * Creates a project in your organization and provisions a project-scoped API
    * key for it. The key's full `value` is returned **once**, in this response,
    * and is redacted on every later read — so capture it here. The project is
-   * seeded with Confident AI's default classifiers, online metric and trace
+   * seeded with Confident AI's default evaluators, evaluation rules and trace
    * alert. How many projects you may hold depends on your plan, so this can be
    * refused on entitlement grounds even when the name is free.
    *
@@ -107,7 +107,7 @@ export class ProjectsOperations {
    * Permanently deletes a project. **This cannot be undone, and it cascades**
    * to everything held under it: API keys (including one an SDK may be
    * configured with), members and role assignments, invitations, datasets,
-   * prompts, metrics, test runs, dashboards, annotation queues, red teaming
+   * prompts, evaluators, test runs, dashboards, annotation queues, red teaming
    * frameworks, policies, alerts and export schedules. Ingested traces and
    * spans stop being reachable. There is no confirmation step, so the safe way
    * to retire a project is to deactivate its API keys first. Its name becomes
