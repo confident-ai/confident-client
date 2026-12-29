@@ -16,6 +16,7 @@ from ..constants import (
     GENERATED_RESOURCES,
     MERGED_WRITE_SCHEMAS,
     METHODS,
+    RENAMED_ENUM_VALUES,
     SCHEMA_REF,
     UNTYPED_KEYWORDS,
 )
@@ -138,6 +139,28 @@ def redirect_refs(node: Any) -> None:
             node["$ref"] = merged_ref(node["$ref"])
         for value in node.values():
             redirect_refs(value)
+
+
+def keep_renamed_enum_values(spec: Dict[str, Any]) -> None:
+    """Declare both names of each renamed enum value, in place."""
+    schemas = (spec.get("components") or {}).get("schemas") or {}
+    for name, renames in RENAMED_ENUM_VALUES.items():
+        values = (schemas.get(name) or {}).get("enum")
+        if values is None:
+            raise SpecError(
+                f"RENAMED_ENUM_VALUES names `{name}`, which the spec does not "
+                "declare as an enum."
+            )
+        for former, current in renames.items():
+            declared = [v for v in (current, former) if v in values]
+            if not declared:
+                raise SpecError(
+                    f"`{name}` declares neither `{current}` nor `{former}`. "
+                    "Update RENAMED_ENUM_VALUES to match the spec."
+                )
+            position = values.index(declared[0])
+            values[:] = [v for v in values if v not in (current, former)]
+            values[position:position] = [current, former]
 
 
 def split_union(schema: Dict[str, Any]) -> Tuple[List[Dict[str, Any]], bool]:

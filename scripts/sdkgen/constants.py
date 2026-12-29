@@ -111,6 +111,14 @@ MERGED_WRITE_SCHEMAS: Dict[str, str] = {
     "MultiTurnGoldenInput": "MultiTurnGolden",
 }
 
+# Enum values that were renamed upstream, as former name to current one. The
+# SDK carries both whichever one the spec declares: code written against the
+# former name keeps importing, and either name parses from a server on either
+# side of the rename.
+RENAMED_ENUM_VALUES: Dict[str, Dict[str, str]] = {
+    "ModelProvider": {"CONFIDENT_AI": "SYSTEM"},
+}
+
 
 # ===== Names the generated tree is built from =====
 

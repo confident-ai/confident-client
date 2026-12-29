@@ -50,6 +50,7 @@ from sdkgen.generate_files import (
 )
 from sdkgen.openapi_helpers.openapi_parser import (
     generated_routes,
+    keep_renamed_enum_values,
     merge_write_schemas,
     operations_by_resource,
     schema_homes,
@@ -92,6 +93,7 @@ def load_schemas(spec_dir: Path) -> Tuple[Dict[str, Any], Dict[str, Any]]:
 
     spec = yaml.safe_load(spec_path.read_text())
     merge_write_schemas(spec)
+    keep_renamed_enum_values(spec)
     return spec, spec.get("components") or {}
 
 
