@@ -1,4 +1,5 @@
 import { ConfidentAI } from "../src";
+import { ModelProvider } from "../src/common";
 import { clearConfidentEnv, lastCall, mockData, resetAxios } from "./helpers";
 
 jest.mock("axios");
@@ -335,4 +336,25 @@ describe("the organization", () => {
     expect(lastCall().method).toBe("POST");
     expect(lastCall().data).toEqual({ projectIds: ["<PROJECT-ID>"] });
   });
+
+  it.each([ModelProvider.SYSTEM, ModelProvider.CONFIDENT_AI])(
+    "reads a model on the %s provider",
+    async (provider) => {
+      mockData({
+        id: "<MODEL-ID>",
+        type: "PLATFORM",
+        provider,
+        name: null,
+        maxConcurrency: null,
+        maxInputTokens: null,
+        modelCredentialId: null,
+        projectId: null,
+        organizationId: "<ORGANIZATION-ID>",
+      });
+
+      const model = await makeClient().organization.getModel("PLATFORM");
+
+      expect(model?.provider).toBe(provider);
+    },
+  );
 });

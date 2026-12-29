@@ -88,6 +88,7 @@ export enum MetricEvaluationParam {
 export enum ModelProvider {
   OPEN_AI = "OPEN_AI",
   CUSTOM = "CUSTOM",
+  SYSTEM = "SYSTEM",
   CONFIDENT_AI = "CONFIDENT_AI",
   BEDROCK = "BEDROCK",
   ANTHROPIC = "ANTHROPIC",

@@ -54078,6 +54078,8 @@ types:
     value: OPEN_AI
   - name: CUSTOM
     value: CUSTOM
+  - name: SYSTEM
+    value: SYSTEM
   - name: CONFIDENT_AI
     value: CONFIDENT_AI
   - name: BEDROCK

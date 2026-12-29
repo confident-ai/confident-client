@@ -1,5 +1,9 @@
 from typing import Any, Dict
 
+import pytest
+
+from confident_ai.common import ModelProvider
+
 
 # ===== Payloads the generated models accept =====
 #
@@ -14,6 +18,21 @@ def an_organization(**overrides: Any) -> Dict[str, Any]:
         "name": "Acme",
         "plan": "PREMIUM",
         "created_at": "2026-01-01T00:00:00.000Z",
+        **overrides,
+    }
+
+
+def a_model(**overrides: Any) -> Dict[str, Any]:
+    return {
+        "id": "<MODEL-ID>",
+        "type": "PLATFORM",
+        "provider": "SYSTEM",
+        "name": None,
+        "maxConcurrency": None,
+        "maxInputTokens": None,
+        "modelCredentialId": None,
+        "projectId": None,
+        "organizationId": "<ORGANIZATION-ID>",
         **overrides,
     }
 
@@ -348,3 +367,14 @@ def test_unassign_projects_from_a_governance_policy(client, http):
     assert result.count == 1
     assert http.last["method"] == "POST"
     assert http.last["json"] == {"projectIds": ["<PROJECT-ID>"]}
+
+
+@pytest.mark.parametrize("provider", ["SYSTEM", "CONFIDENT_AI"])
+def test_reads_a_model_on_either_name_of_the_system_provider(
+    client, http, provider
+):
+    http.enqueue_data(a_model(provider=provider))
+
+    model = client.organization.get_model(type="PLATFORM")
+
+    assert model.provider is ModelProvider(provider)
